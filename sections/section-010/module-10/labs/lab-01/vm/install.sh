@@ -87,12 +87,20 @@ require_selinux_enforcing() {
 # repository ("fedora"), so a learner's `sudo dnf install podman` installs the
 # same pinned versions as the bootstrap.
 freeze_package_repositories() {
-  local file
+  local ids
   sudo cloud-init status --wait >/dev/null 2>&1 || true
-  for file in /etc/yum.repos.d/*.repo; do
-    [[ "$(basename "$file")" == fedora.repo ]] && continue
-    sudo sed -i 's/^enabled=.*/enabled=0/' "$file"
-  done
+  # Fedora 45 keeps its .repo files in /usr/share/dnf5/repos.d, not in
+  # /etc/yum.repos.d, so disable the repositories with a dnf5 override file
+  # instead of editing the .repo files.
+  ids="$(sudo dnf -q repo list --enabled 2>/dev/null | awk 'NR > 1 && $1 != "fedora" { print $1 }' || true)"
+  sudo mkdir -p /etc/dnf/repos.override.d
+  if [[ -n "$ids" ]]; then
+    printf '[%s]\nenabled=0\n\n' $ids | sudo tee /etc/dnf/repos.override.d/90-astrona-lab.repo >/dev/null
+  fi
+  if sudo dnf -q repo list --enabled 2>/dev/null | awk 'NR > 1 { print $1 }' | grep -qvx fedora; then
+    printf 'Could not limit dnf to the fedora repository\n' >&2
+    return 1
+  fi
 }
 
 # Install packages from the frozen release repository, with retries.
