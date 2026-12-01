@@ -8,7 +8,7 @@ This page tells you who the course is for, what you will be able to do, and how 
 
 This course is for beginners. You do not need to know containers, Docker or Kubernetes. You should be able to open a terminal, move between folders with `cd`, list files with `ls` and edit a text file. The course explains every other term the first time it appears.
 
-Podman Fundamentals is an Astrona course, not a certification exam. It gives you the solid base that later courses, such as the Kubernetes and the cloud native security courses, build on. If you come from Docker, you will find that most commands are the same, and the course points out where Podman works differently.
+Podman Fundamentals is an Astrona course, not a certification exam. It gives you the solid base that later courses, such as the Kubernetes and the Cloud Native security courses, build on. If you come from Docker, you will find that most commands are the same, and the course points out where Podman works differently.
 
 ## What you will be able to do
 
