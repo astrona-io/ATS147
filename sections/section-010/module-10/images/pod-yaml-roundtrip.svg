@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">From a pod to YAML and back</title>
+  <desc id="desc">On the left, the pod bridge with the infra container and the container web runs in the container store. podman kube generate writes it to bridge.yaml. podman kube play reads bridge.yaml and creates a new pod bridge with the container bridge-web. podman kube down removes that pod again.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="20" y="40" width="240" height="200" rx="10"/>
+  <text x="140" y="64" text-anchor="middle" class="label">pod: bridge (by hand)</text>
+  <rect class="box" x="45" y="80" width="190" height="56" rx="8"/><text x="140" y="113" text-anchor="middle" class="code">infra</text>
+  <rect class="blue" x="45" y="152" width="190" height="56" rx="8"/><text x="140" y="185" text-anchor="middle" class="code">web</text>
+  <rect class="ask" x="340" y="100" width="180" height="80" rx="8"/>
+  <text x="430" y="135" text-anchor="middle" class="code strong">bridge.yaml</text>
+  <text x="430" y="157" text-anchor="middle" class="small">kind: Pod</text>
+  <path class="line" d="M260 120 H335" marker-end="url(#arrow)"/>
+  <text x="298" y="108" text-anchor="middle" class="code small">kube generate</text>
+  <path class="okline" d="M520 140 H595" marker-end="url(#arrowok)"/>
+  <text x="558" y="128" text-anchor="middle" class="code small">kube play</text>
+  <rect class="frame" x="600" y="40" width="240" height="200" rx="10"/>
+  <text x="720" y="64" text-anchor="middle" class="label">pod: bridge (from file)</text>
+  <rect class="box" x="625" y="80" width="190" height="56" rx="8"/><text x="720" y="113" text-anchor="middle" class="code">infra</text>
+  <rect class="ok" x="625" y="152" width="190" height="56" rx="8"/><text x="720" y="185" text-anchor="middle" class="code">bridge-web</text>
+  <path class="dashed" d="M430 180 V270 H720 V245" marker-end="url(#arrowbad)"/>
+  <text x="575" y="290" text-anchor="middle" class="code small">kube down bridge.yaml removes it</text>
+</svg>

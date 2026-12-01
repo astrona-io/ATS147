@@ -1,0 +1,168 @@
+# Knowledge check for module 30. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats147-010-03
+course_id: ATS147
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-30
+  title: Health Checks And Auto-Update
+placement:
+  position: after
+  reading: sections/section-010/module-30/course-100-summary.md
+questions:
+- id: ats147-010-03-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Add a health check to a container.
+  source_readings:
+  - sections/section-010/module-30/course-010-health-checks.md
+  prompt: What tells Podman that a health check passed?
+  options:
+  - id: a
+    text: The health command exits with 0.
+    explanation: Correct.
+  - id: b
+    text: The container prints healthy in its log.
+    explanation: Podman reads the exit code, not the log.
+  - id: c
+    text: The container process still runs.
+    explanation: A hung process still runs; that is why health checks exist.
+  correct_option: a
+  explanation: Exit code 0 means healthy and 1 means unhealthy.
+- id: ats147-010-03-q02
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Add a health check to a container.
+  source_readings:
+  - sections/section-010/module-30/course-010-health-checks.md
+  prompt: A container has --health-interval 5s and --health-retries 2. When does it turn unhealthy?
+  options:
+  - id: a
+    text: After 5 seconds without a log line
+    explanation: The interval is the time between checks.
+  - id: b
+    text: After 2 failed checks in a row
+    explanation: Correct.
+  - id: c
+    text: After the first failed check
+    explanation: One failure only raises the failing streak.
+  correct_option: b
+  explanation: Retries is the number of failures in a row that make the container unhealthy.
+- id: ats147-010-03-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Restart an unhealthy container.
+  source_readings:
+  - sections/section-010/module-30/course-010-health-checks.md
+  prompt: What does Podman do by default when a container turns unhealthy?
+  options:
+  - id: a
+    text: It restarts the container.
+    explanation: Only --health-on-failure restart does that.
+  - id: b
+    text: It removes the container.
+    explanation: No action removes the container.
+  - id: c
+    text: Nothing; the default --health-on-failure is none.
+    explanation: Correct.
+  correct_option: c
+  explanation: Choose kill, restart or stop with --health-on-failure.
+- id: ats147-010-03-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Restart an unhealthy container.
+  source_readings:
+  - sections/section-010/module-30/course-010-health-checks.md
+  prompt: A health check uses curl, and the container stays unhealthy. The nginx Alpine image is used. Why?
+  options:
+  - id: a
+    text: The health command runs inside the container, and that image has no curl.
+    explanation: Correct.
+  - id: b
+    text: curl needs root.
+    explanation: curl does not need root.
+  - id: c
+    text: Health checks cannot use HTTP.
+    explanation: wget works fine in the same check.
+  correct_option: a
+  explanation: The check uses the tools of the image; nginx Alpine has wget.
+- id: ats147-010-03-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Run a health check by hand.
+  source_readings:
+  - sections/section-010/module-30/course-010-health-checks.md
+  prompt: Which command runs the health check of pulse at once?
+  options:
+  - id: a
+    text: systemctl --user start pulse.service
+    explanation: pulse is not a systemd service.
+  - id: b
+    text: podman healthcheck run pulse
+    explanation: Correct.
+  - id: c
+    text: podman inspect pulse
+    explanation: inspect shows the state but runs nothing.
+  correct_option: b
+  explanation: podman healthcheck run exits 0 when the check passes.
+- id: ats147-010-03-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Update services with podman auto-update.
+  source_readings:
+  - sections/section-010/module-30/course-020-automatic-updates.md
+  prompt: Which Quadlet key marks a service for podman auto-update with a registry?
+  options:
+  - id: a
+    text: Pull=always
+    explanation: Pull only acts when the container starts.
+  - id: b
+    text: Label=update=true
+    explanation: Auto-update reads the label io.containers.autoupdate.
+  - id: c
+    text: AutoUpdate=registry
+    explanation: Correct.
+  correct_option: c
+  explanation: AutoUpdate=registry sets the label io.containers.autoupdate=registry.
+- id: ats147-010-03-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Update services with podman auto-update.
+  source_readings:
+  - sections/section-010/module-30/course-020-automatic-updates.md
+  prompt: podman auto-update --dry-run shows pending for beacon.service. What does that mean?
+  options:
+  - id: a
+    text: The registry has a newer image for the tag; nothing has changed yet.
+    explanation: Correct.
+  - id: b
+    text: The update is running now.
+    explanation: --dry-run never changes anything.
+  - id: c
+    text: The service failed and waits for a rollback.
+    explanation: Rollback happens only after a real update fails.
+  correct_option: a
+  explanation: A real run pulls the image and restarts the unit.
+- id: ats147-010-03-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Update services with podman auto-update.
+  source_readings:
+  - sections/section-010/module-30/course-020-automatic-updates.md
+  prompt: Why does podman auto-update skip a container started with plain podman run?
+  options:
+  - id: a
+    text: podman run always uses digests.
+    explanation: podman run uses whatever name you give.
+  - id: b
+    text: Auto-update restarts a systemd unit, and the container has none.
+    explanation: Correct.
+  - id: c
+    text: Plain containers cannot have labels.
+    explanation: They can, but a unit is still needed.
+  correct_option: b
+  explanation: The update works by restarting the unit that creates the container.

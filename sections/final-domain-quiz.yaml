@@ -1,0 +1,317 @@
+# Knowledge check. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats147-final
+course_id: ATS147
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: domain
+  id: final
+  title: Final Domain Quiz
+questions:
+- id: ats147-final-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Export a pod as Kubernetes YAML.
+  source_readings:
+  - sections/section-010/module-10/course-010-from-pod-to-yaml.md
+  prompt: Which command writes the pod bridge as Kubernetes YAML to a file?
+  options:
+  - id: a
+    text: podman pod inspect bridge > bridge.yaml
+    explanation: inspect prints Podman JSON, not Kubernetes YAML.
+  - id: b
+    text: podman kube generate -f bridge.yaml bridge
+    explanation: Correct.
+  - id: c
+    text: podman kube play bridge > bridge.yaml
+    explanation: kube play reads YAML; it does not write it.
+  correct_option: b
+  explanation: kube generate turns a pod, container or volume into Kubernetes YAML.
+- id: ats147-final-q02
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Export a pod as Kubernetes YAML.
+  source_readings:
+  - sections/section-010/module-10/course-010-from-pod-to-yaml.md
+  prompt: You run podman kube generate on a container that belongs to a pod. What happens?
+  options:
+  - id: a
+    text: It writes YAML for that one container.
+    explanation: Only a container outside a pod works this way.
+  - id: b
+    text: It writes YAML for every pod.
+    explanation: It never exports more than you name.
+  - id: c
+    text: It fails and tells you to generate the pod itself.
+    explanation: Correct.
+  correct_option: c
+  explanation: A container in a pod must be exported through its pod.
+- id: ats147-final-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Export a pod as Kubernetes YAML.
+  source_readings:
+  - sections/section-010/module-10/course-010-from-pod-to-yaml.md
+  prompt: Which flag adds a Kubernetes Service to the YAML that kube generate writes?
+  options:
+  - id: a
+    text: -s
+    explanation: Correct.
+  - id: b
+    text: -r
+    explanation: -r sets the replicas of a Deployment.
+  - id: c
+    text: --podman-only
+    explanation: That keeps Podman-only fields.
+  correct_option: a
+  explanation: kube generate -s also writes a Service for the published ports.
+- id: ats147-final-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Recreate a pod from Kubernetes YAML.
+  source_readings:
+  - sections/section-010/module-10/course-020-play-and-take-down.md
+  prompt: kube play creates a pod bridge with a container web. What is the container called?
+  options:
+  - id: a
+    text: bridge
+    explanation: That is the pod.
+  - id: b
+    text: bridge-web
+    explanation: Correct.
+  - id: c
+    text: web
+    explanation: Only --no-pod-prefix keeps the plain name.
+  correct_option: b
+  explanation: kube play puts the pod name in front of each container name.
+- id: ats147-final-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Recreate a pod from Kubernetes YAML.
+  source_readings:
+  - sections/section-010/module-10/course-020-play-and-take-down.md
+  prompt: The pod in bridge.yaml already exists. Which command replaces it?
+  options:
+  - id: a
+    text: podman kube play --force bridge.yaml
+    explanation: --force belongs to kube down.
+  - id: b
+    text: podman pod restart bridge
+    explanation: restart keeps the old pod.
+  - id: c
+    text: podman kube play --replace bridge.yaml
+    explanation: Correct.
+  correct_option: c
+  explanation: --replace stops and removes the old pod before it creates the new one.
+- id: ats147-final-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Take down a pod from Kubernetes YAML.
+  source_readings:
+  - sections/section-010/module-10/course-020-play-and-take-down.md
+  prompt: podman kube down bridge.yaml removed the pod. What happens to its named volumes?
+  options:
+  - id: a
+    text: They stay, unless you add --force.
+    explanation: Correct.
+  - id: b
+    text: They are always removed.
+    explanation: Only --force removes them.
+  - id: c
+    text: They move into the YAML file.
+    explanation: A YAML file holds no data.
+  correct_option: a
+  explanation: kube down keeps volumes so their data is safe.
+- id: ats147-final-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a Quadlet container unit.
+  source_readings:
+  - sections/section-010/module-20/course-010-quadlet-container-units.md
+  prompt: You saved beacon.container in the Quadlet folder of student. What turns it into beacon.service?
+  options:
+  - id: a
+    text: podman quadlet list
+    explanation: list only shows the files.
+  - id: b
+    text: The Quadlet generator during systemctl --user daemon-reload
+    explanation: Correct.
+  - id: c
+    text: podman generate systemd
+    explanation: That command is deprecated and does not read Quadlet files.
+  correct_option: b
+  explanation: systemd runs the Quadlet generator on every reload.
+- id: ats147-final-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write a Quadlet container unit.
+  source_readings:
+  - sections/section-010/module-20/course-010-quadlet-container-units.md
+  prompt: Why does every start of a Quadlet service create a fresh container?
+  options:
+  - id: a
+    text: systemd removes the image after each stop.
+    explanation: systemd never removes images.
+  - id: b
+    text: Quadlet containers cannot be stopped.
+    explanation: They stop with the service.
+  - id: c
+    text: The generated ExecStart runs podman run with --replace and --rm.
+    explanation: Correct.
+  correct_option: c
+  explanation: The unit creates the container on start and removes it on stop.
+- id: ats147-final-q09
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Start a user service at boot.
+  source_readings:
+  - sections/section-010/module-20/course-020-start-at-boot.md
+  prompt: Which line in a Quadlet file links a user service to the boot?
+  options:
+  - id: a
+    text: WantedBy=default.target in [Install]
+    explanation: Correct.
+  - id: b
+    text: Restart=always in [Service]
+    explanation: Restart acts after a failure, not at boot.
+  - id: c
+    text: AutoUpdate=registry in [Container]
+    explanation: That marks the container for updates.
+  correct_option: a
+  explanation: The generator links the service into default.target.wants.
+- id: ats147-final-q10
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Start a user service at boot.
+  source_readings:
+  - sections/section-010/module-20/course-020-start-at-boot.md
+  prompt: systemctl --user enable beacon.service fails for a Quadlet unit. Why?
+  options:
+  - id: a
+    text: The unit has a typo.
+    explanation: The error says the unit is transient or generated.
+  - id: b
+    text: Generated units cannot be enabled; the generator makes the link from WantedBy=.
+    explanation: Correct.
+  - id: c
+    text: Only root can enable user services.
+    explanation: Users enable their own services.
+  correct_option: b
+  explanation: is-enabled answers generated for every Quadlet unit.
+- id: ats147-final-q11
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Keep user services running without a login.
+  source_readings:
+  - sections/section-010/module-20/course-020-start-at-boot.md
+  prompt: Which command makes the user instance of student start at boot?
+  options:
+  - id: a
+    text: systemctl --user enable default.target
+    explanation: This does not start the user instance at boot.
+  - id: b
+    text: podman system service
+    explanation: That starts the Podman API service.
+  - id: c
+    text: sudo loginctl enable-linger student
+    explanation: Correct.
+  correct_option: c
+  explanation: Linger keeps the user instance running without a login.
+- id: ats147-final-q12
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Group containers and storage with Quadlet.
+  source_readings:
+  - sections/section-010/module-20/course-030-pods-and-volumes.md
+  prompt: cargo.volume has only an empty [Volume] section. What is the volume called?
+  options:
+  - id: a
+    text: systemd-cargo
+    explanation: Correct.
+  - id: b
+    text: cargo
+    explanation: Only VolumeName=cargo gives this name.
+  - id: c
+    text: cargo-volume
+    explanation: That is part of the unit name, cargo-volume.service.
+  correct_option: a
+  explanation: Quadlet adds the systemd- prefix unless VolumeName= is set.
+- id: ats147-final-q13
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Restart an unhealthy container.
+  source_readings:
+  - sections/section-010/module-30/course-010-health-checks.md
+  prompt: Which flag makes Podman restart a container that turns unhealthy?
+  options:
+  - id: a
+    text: --health-retries 3
+    explanation: That sets how many failures count.
+  - id: b
+    text: --health-on-failure restart
+    explanation: Correct.
+  - id: c
+    text: --restart always
+    explanation: That acts when the main process exits, not on health.
+  correct_option: b
+  explanation: The default on-failure action is none.
+- id: ats147-final-q14
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Add a health check to a container.
+  source_readings:
+  - sections/section-010/module-30/course-010-health-checks.md
+  prompt: nginx hangs but its process still runs. What does podman ps show without a health check?
+  options:
+  - id: a
+    text: unhealthy
+    explanation: Without a health check there is no health state.
+  - id: b
+    text: Exited
+    explanation: The process has not exited.
+  - id: c
+    text: Up
+    explanation: Correct. Podman only sees that the process runs.
+  correct_option: c
+  explanation: A health check tests the work, not only the process.
+- id: ats147-final-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Update services with podman auto-update.
+  source_readings:
+  - sections/section-010/module-30/course-020-automatic-updates.md
+  prompt: Which three things does a container need for podman auto-update?
+  options:
+  - id: a
+    text: A systemd unit, a full image name and the io.containers.autoupdate label
+    explanation: Correct.
+  - id: b
+    text: A health check, a pod and a volume
+    explanation: None of these is needed.
+  - id: c
+    text: Root, a digest and a Service
+    explanation: Auto-update works rootless and needs a tag, not a digest.
+  correct_option: a
+  explanation: AutoUpdate=registry in a Quadlet file sets the label.
+- id: ats147-final-q16
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Update services with podman auto-update.
+  source_readings:
+  - sections/section-010/module-30/course-020-automatic-updates.md
+  prompt: What does podman auto-update do when the restarted unit fails?
+  options:
+  - id: a
+    text: It deletes the new image from the registry.
+    explanation: Podman never changes the registry.
+  - id: b
+    text: It rolls back to the previous image and restarts the unit.
+    explanation: Correct. --rollback is on by default.
+  - id: c
+    text: It leaves the unit failed.
+    explanation: Only --rollback=false does this.
+  correct_option: b
+  explanation: Rollback keeps the service running on the old image.
