@@ -25,7 +25,22 @@ IMAGE_VALKEY=docker.io/valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c8
 IMAGE_REGISTRY=docker.io/library/registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c
 IMAGE_BUSYBOX=docker.io/library/busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
 
+# Create the learner account if the base image does not have it. useradd on
+# Fedora gives the new user a subordinate UID/GID range in /etc/subuid and
+# /etc/subgid, which rootless Podman needs. The pages use sudo, so the
+# learner also gets passwordless sudo. Safe to run more than once.
+ensure_lab_user() {
+  if ! id -u "$LAB_USER" >/dev/null 2>&1; then
+    sudo useradd -m -s /bin/bash "$LAB_USER"
+  fi
+  if ! sudo test -f "/etc/sudoers.d/90-$LAB_USER"; then
+    echo "$LAB_USER ALL=(ALL) NOPASSWD:ALL" | sudo tee "/etc/sudoers.d/90-$LAB_USER" >/dev/null
+    sudo chmod 0440 "/etc/sudoers.d/90-$LAB_USER"
+  fi
+}
+
 student_uid() {
+  ensure_lab_user
   id -u "$LAB_USER"
 }
 
@@ -84,6 +99,7 @@ install_packages() {
 # Prepare the VM: SELinux enforcing, frozen repositories, the pinned Podman
 # packages.
 install_podman() {
+  ensure_lab_user
   require_selinux_enforcing
   freeze_package_repositories
   install_packages "${PODMAN_PACKAGES[@]}"
