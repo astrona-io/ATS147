@@ -12,6 +12,7 @@
 training:
   id: ATS147
   title: 'Podman Fundamentals: Toward Kubernetes And Services'
+  maturity: alpha
   description: Turn pods into Kubernetes YAML and back, run containers as systemd services with Quadlet,
     and keep them healthy with health checks and auto-update.
 modules:
@@ -63,6 +64,11 @@ modules:
     tags:
     - podman
     - podman-kube
+    resources:
+    - name: podman-kube-generate(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-kube-generate.1.html
+    - name: podman-kube-play(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-kube-play.1.html
   - type: reading
     title: Export A Pod To Kubernetes YAML And Recreate It — Solution
     path: sections/section-010/module-10/labs/lab-01/solution.md
@@ -103,6 +109,11 @@ modules:
     tags:
     - podman
     - podman-quadlet
+    resources:
+    - name: podman-systemd.unit(5)
+      url: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+    - name: loginctl(1)
+      url: https://www.freedesktop.org/software/systemd/man/latest/loginctl.html
   - type: reading
     title: Run A Web Server As A User Service That Survives A Reboot — Solution
     path: sections/section-010/module-20/labs/lab-01/solution.md
@@ -143,6 +154,11 @@ modules:
     tags:
     - podman
     - podman-healthcheck
+    resources:
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+    - name: podman-healthcheck-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-healthcheck-run.1.html
   - type: reading
     title: Restart A Web Server When Its Health Check Fails — Solution
     path: sections/section-010/module-30/labs/lab-01/solution.md
