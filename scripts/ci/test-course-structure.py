@@ -12,8 +12,10 @@ spec = importlib.util.spec_from_file_location('structure', Path(__file__).with_n
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 COURSE = yaml.safe_load((ROOT / 'astrona.yaml').read_text())
-# The first lab and the first playground of the course stand in for all of them.
-LAB = next(e['path'] for m in COURSE['modules'] for e in m['content'] if e['type'] == 'lab')
+# The first lab and the first playground of the course stand in for all of
+# them (the lab on the course image, not a Podman install lab).
+INSTALL = module.INSTALL_ENVIRONMENTS.get(module.course_number(ROOT), set())
+LAB = next(e['path'] for m in COURSE['modules'] for e in m['content'] if e['type'] == 'lab' and e['path'] not in INSTALL)
 PLAYGROUND = str(sorted(ROOT.glob('sections/**/playground/config.yaml'))[0].parent.relative_to(ROOT))
 
 
@@ -158,6 +160,18 @@ class StructureTests(unittest.TestCase):
         config['runtime']['qemu'][0]['image']['source'] = 'https://example.com/other.qcow2'
         self.save_config(config)
         with self.assertRaisesRegex(ValueError, 'same qemu image'):
+            module.validate(self.root)
+
+    def test_install_lab_on_course_image(self):
+        if not INSTALL:
+            self.skipTest('this course has no Podman install lab')
+        image = self.config()['runtime']['qemu'][0]['image']
+        for environment in INSTALL:
+            path = self.root / environment / 'config.yaml'
+            config = yaml.safe_load(path.read_text())
+            config['runtime']['qemu'][0]['image'] = image
+            path.write_text(yaml.safe_dump(config, sort_keys=False))
+        with self.assertRaisesRegex(ValueError, 'must not use the course image'):
             module.validate(self.root)
 
 

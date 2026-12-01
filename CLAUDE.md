@@ -230,10 +230,18 @@ of this repository; `scripts/ci/check-course-structure.py` enforces the
 rules below.
 
 - **The lab runtime.** Every lab and playground runs in one QEMU virtual
-  machine (`runtime.type: qemu`): Fedora Cloud 45 with SELinux enforcing.
-  The image block in `config.yaml` is the same in every lab and playground of
-  the course (the check rejects a second image), so a switch to a prebuilt
-  Podman image changes that block only. The learner works as `student`, a
+  machine (`runtime.type: qemu`): Fedora 45 with SELinux enforcing. The
+  image is the course image
+  `ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261201-amd64` (podman
+  layer of astrona-io/qcow2-base-image): the pinned Podman packages from the
+  frozen `fedora` repository, `student` with lingering enabled and every
+  pinned image are already in place, so the bootstrap's install and preload
+  steps find them there and download nothing. Only the Podman install lab
+  and playground of ATS142 (`sections/section-010/module-20`) run on the
+  plain Fedora Cloud 45 image, where the learner installs Podman. The image
+  block in `config.yaml` is the same in every other lab and playground (the
+  check allows only these two blocks), so a switch to another image changes
+  that block only. The learner works as `student`, a
   normal user with rootless Podman, a systemd user session kept alive by
   `loginctl enable-linger`, pasta for networking and Quadlet.
 - **Pinned versions.** `scripts/ci/lab-files/vm-helpers.sh` pins the Podman
@@ -244,7 +252,8 @@ rules below.
   and playground, and regenerate the `vm/` folders.
 - **Preload every image.** The bootstrap copies every image a lab or a
   solution uses into the learner's rootless store with `preload_image`
-  (Docker Hub images through `mirror.gcr.io` first), so no lab depends on a
+  (Docker Hub images through `mirror.gcr.io` first; an image already in the
+  store at its pinned digest is not copied again), so no lab depends on a
   registry rate limit. A lab that pushes uses the lab registry on
   `localhost:5000` (`start_lab_registry`), a root container the learner
   does not see in `podman ps`.

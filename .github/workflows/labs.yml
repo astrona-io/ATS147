@@ -157,8 +157,8 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
           sudo iptables -I OUTPUT -d 169.254.169.254 -j REJECT
 
-      # astrona pulls an "oci" qemu image (ghcr.io/...) with the oras CLI. The
-      # labs use a "url" image today; oras is ready for a prebuilt OCI image.
+      # astrona pulls an "oci" qemu image (ghcr.io/...) with the oras CLI: the
+      # course image every lab and playground but the Podman install ones use.
       - name: Install oras
         run: |
           curl --retry 5 --retry-all-errors --retry-delay 5 -fsSLo "$RUNNER_TEMP/oras.tar.gz" "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
