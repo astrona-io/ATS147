@@ -1,0 +1,60 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-147-lab-010-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora Cloud 45 (SELinux enforcing). The bootstrap installs the pinned
+  # Podman packages from the frozen release repository. This image block is
+  # the same in every lab and playground of the course.
+  type: qemu
+  qemu:
+  - image:
+      type: url
+      source: https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
+      checksum: sha256:50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: yaml-saved
+    description: ~/kube-147/bridge-147.yaml describes the pod bridge-147 and its container web
+    type: file
+    source: vm/validate-yaml-saved.sh
+    points: 3
+  - name: pod-replayed
+    description: The pod bridge-147 was removed and created again from the YAML file
+    type: file
+    source: vm/validate-pod-replayed.sh
+    points: 4
+  - name: serves
+    description: The new pod answers on port 8147 with the page of its web container
+    type: file
+    source: vm/validate-serves.sh
+    points: 3

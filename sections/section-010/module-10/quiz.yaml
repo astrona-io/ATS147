@@ -1,0 +1,149 @@
+# Knowledge check for module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats147-010-01
+course_id: ATS147
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-10
+  title: Podman And Kubernetes YAML
+placement:
+  position: after
+  reading: sections/section-010/module-10/course-100-summary.md
+questions:
+- id: ats147-010-01-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Export a pod to Kubernetes YAML.
+  source_readings:
+  - sections/section-010/module-10/course-010-from-pod-to-yaml.md
+  prompt: Which command saves the pod bridge as Kubernetes YAML in the file bridge.yaml?
+  options:
+  - id: a
+    text: podman kube generate bridge -f bridge.yaml
+    explanation: Correct. -f writes the YAML to a file.
+  - id: b
+    text: podman kube play bridge -f bridge.yaml
+    explanation: kube play reads a file; it does not write one.
+  - id: c
+    text: podman pod inspect bridge > bridge.yaml
+    explanation: pod inspect prints JSON, not Kubernetes YAML.
+  correct_option: a
+  explanation: podman kube generate reads the pod from your store and writes a Kubernetes Pod object.
+- id: ats147-010-01-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the generated YAML.
+  source_readings:
+  - sections/section-010/module-10/course-010-from-pod-to-yaml.md
+  prompt: You published the pod with -p 8080:80. Where does that setting appear in the generated YAML?
+  options:
+  - id: a
+    text: Only in a comment at the top of the file.
+    explanation: The comment only says which Podman created the file.
+  - id: b
+    text: 'As containerPort: 80 and hostPort: 8080 under the container ports.'
+    explanation: Correct.
+  - id: c
+    text: As a separate infra container entry.
+    explanation: The infra container is not in the file.
+  correct_option: b
+  explanation: Podman writes the pod port mapping as containerPort and hostPort.
+- id: ats147-010-01-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the generated YAML.
+  source_readings:
+  - sections/section-010/module-10/course-010-from-pod-to-yaml.md
+  prompt: Why is the infra container missing from the YAML that podman kube generate writes?
+  options:
+  - id: a
+    text: The infra container is stopped while the pod runs.
+    explanation: The infra container runs and holds the namespaces open.
+  - id: b
+    text: You must add -s to include it.
+    explanation: -s adds a Service object, not the infra container.
+  - id: c
+    text: Kubernetes and podman kube play add their own infra container.
+    explanation: Correct.
+  correct_option: c
+  explanation: The file lists only your containers; the runtime adds the infra container itself.
+- id: ats147-010-01-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create a pod from YAML.
+  source_readings:
+  - sections/section-010/module-10/course-020-play-and-take-down.md
+  prompt: podman kube play bridge.yaml creates the container web of the pod bridge. Which name does the container get?
+  options:
+  - id: a
+    text: bridge-web
+    explanation: Correct. Podman puts the pod name in front.
+  - id: b
+    text: web
+    explanation: Podman adds the pod name unless you use --no-pod-prefix.
+  - id: c
+    text: bridge_web_1
+    explanation: That is not how Podman names kube play containers.
+  correct_option: a
+  explanation: kube play names containers <pod>-<container> so two pods can each have a container called web.
+- id: ats147-010-01-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Create a pod from YAML.
+  source_readings:
+  - sections/section-010/module-10/course-020-play-and-take-down.md
+  prompt: You edited bridge.yaml while the pod bridge still runs. How do you apply the change?
+  options:
+  - id: a
+    text: podman kube generate bridge -f bridge.yaml
+    explanation: This overwrites your edited file with the old settings.
+  - id: b
+    text: podman kube play --replace bridge.yaml
+    explanation: Correct. It removes the old pod and creates it again.
+  - id: c
+    text: podman kube play bridge.yaml
+    explanation: This fails because the pod name is in use.
+  correct_option: b
+  explanation: kube play creates objects; --replace removes the earlier ones first.
+- id: ats147-010-01-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Remove what a YAML file created.
+  source_readings:
+  - sections/section-010/module-10/course-020-play-and-take-down.md
+  prompt: Which command stops and removes every pod that bridge.yaml describes?
+  options:
+  - id: a
+    text: podman pod prune
+    explanation: pod prune removes all stopped pods, not those of one file.
+  - id: b
+    text: podman rm bridge.yaml
+    explanation: podman rm removes containers by name or ID, not by file.
+  - id: c
+    text: podman kube down bridge.yaml
+    explanation: Correct.
+  correct_option: c
+  explanation: kube down reads the file and removes the pods it describes.
+- id: ats147-010-01-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Remove what a YAML file created.
+  source_readings:
+  - sections/section-010/module-10/course-020-play-and-take-down.md
+  prompt: After podman kube down bridge.yaml, what happens to the named volumes the file created?
+  options:
+  - id: a
+    text: They stay, unless you add --force.
+    explanation: Correct.
+  - id: b
+    text: They are always removed.
+    explanation: Only --force removes them.
+  - id: c
+    text: They are moved to root's store.
+    explanation: Podman never moves volumes between stores.
+  correct_option: a
+  explanation: kube down keeps volumes so data survives; --force removes them too.

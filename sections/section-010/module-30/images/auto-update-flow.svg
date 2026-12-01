@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" width="860" height="220" role="img" aria-labelledby="title desc">
+  <title id="title">What podman auto-update does</title>
+  <desc id="desc">A new image is pushed to localhost:5000/beacon:stable. podman auto-update compares the registry digest with the local digest, pulls the new image and restarts beacon.service. The unit creates a new container beacon from the new image. If the unit fails, Podman rolls back to the old image.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ok, .blue, .drop { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="20" y="60" width="180" height="70" rx="8"/>
+  <text x="110" y="90" text-anchor="middle" class="strong">registry</text>
+  <text x="110" y="112" text-anchor="middle" class="code small">beacon:stable (new)</text>
+  <rect class="blue" x="250" y="60" width="180" height="70" rx="8"/>
+  <text x="340" y="90" text-anchor="middle" class="code strong">podman auto-update</text>
+  <text x="340" y="112" text-anchor="middle" class="small">digests differ: pull</text>
+  <rect class="blue" x="480" y="60" width="160" height="70" rx="8"/>
+  <text x="560" y="90" text-anchor="middle" class="code strong">beacon.service</text>
+  <text x="560" y="112" text-anchor="middle" class="small">restarted by systemd</text>
+  <rect class="ok" x="690" y="60" width="150" height="70" rx="8"/>
+  <text x="765" y="90" text-anchor="middle" class="strong">container</text>
+  <text x="765" y="112" text-anchor="middle" class="code small">beacon (new image)</text>
+  <path class="okline" d="M200 95 H245" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M430 95 H475" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M640 95 H685" marker-end="url(#arrowok)"/>
+  <path class="dashed" d="M560 130 C560 190 340 190 340 135" marker-end="url(#arrowbad)"/>
+  <text x="450" y="200" text-anchor="middle" class="small">unit fails: roll back to the old image</text>
+</svg>

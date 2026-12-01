@@ -1,0 +1,27 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-147-playground-010-02
+  docs:
+    guide: docs/overview.md
+runtime:
+  # Fedora Cloud 45 (SELinux enforcing). The bootstrap installs the pinned
+  # Podman packages from the frozen release repository. This image block is
+  # the same in every lab and playground of the course.
+  type: qemu
+  qemu:
+  - image:
+      type: url
+      source: https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2
+      checksum: sha256:50bdc5e70f6a24f540932d15411c1c6ae9fcfa40fb990d876d83c5cc823b2ad0
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false

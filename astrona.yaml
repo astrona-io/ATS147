@@ -1,0 +1,164 @@
+# Course manifest for ATS147 - Podman Fundamentals: Toward Kubernetes And Services.
+#
+# One entry per module under `modules:`, in section order. A module lists its
+# landing page (course-000.md), its parts (course-0N0-*.md) and, right after
+# the part a lab practises, the lab's question.md, the `type: lab` entry and
+# the lab's solution.md. The summary page and the knowledge check come last.
+# The first module of the section opens with the section introduction.
+# The final domain quiz closes the course. Playgrounds are not listed: the
+# playground marker on the landing page shows them.
+#
+# Every `path:` is relative to this file.
+training:
+  id: ATS147
+  title: 'Podman Fundamentals: Toward Kubernetes And Services'
+  description: Turn pods into Kubernetes YAML and back, run containers as systemd services with Quadlet,
+    and keep them healthy with health checks and auto-update.
+modules:
+- id: module-intro
+  title: Introduction
+  description: Who the course is for, how to set up your machine and how the course is made.
+  content:
+  - type: reading
+    title: Introduction
+    path: sections/intro/00-introduction.md
+  - type: reading
+    title: Welcome To The Course
+    path: sections/intro/10-welcome.md
+  - type: reading
+    title: Get Your Machine Ready
+    path: sections/intro/20-get-your-machine-ready.md
+  - type: reading
+    title: How This Course Is Made
+    path: sections/intro/30-how-this-course-is-made.md
+- id: module-010-01
+  title: Podman And Kubernetes YAML
+  description: Export a pod as Kubernetes YAML with podman kube generate, recreate it with podman kube
+    play and remove it with podman kube down.
+  content:
+  - type: reading
+    title: Toward Kubernetes And Services
+    path: sections/section-010/00-introduction.md
+  - type: reading
+    title: Podman And Kubernetes YAML
+    path: sections/section-010/module-10/course-000.md
+  - type: reading
+    title: From Pod To YAML
+    path: sections/section-010/module-10/course-010-from-pod-to-yaml.md
+  - type: reading
+    title: Play And Take Down
+    path: sections/section-010/module-10/course-020-play-and-take-down.md
+  - type: reading
+    title: Export A Pod To Kubernetes YAML And Recreate It — Task
+    path: sections/section-010/module-10/labs/lab-01/question.md
+  - type: lab
+    title: Export A Pod To Kubernetes YAML And Recreate It
+    path: sections/section-010/module-10/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: podman-kube
+    task_kind: build
+    learning_goals:
+    - Export a running pod as Kubernetes YAML, delete the pod and recreate it from the file.
+    tags:
+    - podman
+    - podman-kube
+  - type: reading
+    title: Export A Pod To Kubernetes YAML And Recreate It — Solution
+    path: sections/section-010/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-10/course-100-summary.md
+  - type: quiz
+    title: Podman And Kubernetes YAML Knowledge Check
+    path: sections/section-010/module-10/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-02
+  title: Quadlet And systemd
+  description: Run containers, pods and volumes as systemd user services with Quadlet, start them at boot
+    and keep them running without a login.
+  content:
+  - type: reading
+    title: Quadlet And systemd
+    path: sections/section-010/module-20/course-000.md
+  - type: reading
+    title: Quadlet Container Units
+    path: sections/section-010/module-20/course-010-quadlet-container-units.md
+  - type: reading
+    title: Start At Boot
+    path: sections/section-010/module-20/course-020-start-at-boot.md
+  - type: reading
+    title: Run A Web Server As A User Service That Survives A Reboot — Task
+    path: sections/section-010/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Run A Web Server As A User Service That Survives A Reboot
+    path: sections/section-010/module-20/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 20m
+    topic: podman-quadlet
+    task_kind: build
+    learning_goals:
+    - Write a Quadlet unit with WantedBy=default.target, turn on linger and start the user service.
+    tags:
+    - podman
+    - podman-quadlet
+  - type: reading
+    title: Run A Web Server As A User Service That Survives A Reboot — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Pods And Volumes
+    path: sections/section-010/module-20/course-030-pods-and-volumes.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: Quadlet And systemd Knowledge Check
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 8
+    pass_score: 70
+- id: module-010-03
+  title: Health Checks And Auto-Update
+  description: Restart a container when its health check fails and update Quadlet services to a new image
+    with podman auto-update.
+  content:
+  - type: reading
+    title: Health Checks And Auto-Update
+    path: sections/section-010/module-30/course-000.md
+  - type: reading
+    title: Health Checks
+    path: sections/section-010/module-30/course-010-health-checks.md
+  - type: reading
+    title: Restart A Web Server When Its Health Check Fails — Task
+    path: sections/section-010/module-30/labs/lab-01/question.md
+  - type: lab
+    title: Restart A Web Server When Its Health Check Fails
+    path: sections/section-010/module-30/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: podman-healthcheck
+    task_kind: build
+    learning_goals:
+    - Run a web server with a health check that makes Podman restart it when it turns unhealthy.
+    tags:
+    - podman
+    - podman-healthcheck
+  - type: reading
+    title: Restart A Web Server When Its Health Check Fails — Solution
+    path: sections/section-010/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Automatic Updates
+    path: sections/section-010/module-30/course-020-automatic-updates.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-30/course-100-summary.md
+  - type: quiz
+    title: Health Checks And Auto-Update Knowledge Check
+    path: sections/section-010/module-30/quiz.yaml
+    question_count: 8
+    pass_score: 70
+  - type: quiz
+    title: Final Domain Quiz
+    path: sections/final-domain-quiz.yaml
+    question_count: 16
+    pass_score: 70
