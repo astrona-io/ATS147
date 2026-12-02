@@ -14,6 +14,11 @@ LAB_USER=student
 # ("fedora"). Installing only from that repository, never from "updates",
 # pins Podman and every package it pulls in (conmon, crun, netavark,
 # aardvark-dns, passt, containers-common, buildah, skopeo, podman-compose).
+# The course image (ghcr.io/astrona-io/fedora-qcow2-image, podman layer)
+# already has exactly these packages, the learner account with lingering
+# enabled and every image below, so on it the install and preload steps
+# find everything in place. The Podman install lab and its playground run
+# on the plain Fedora Cloud 45 image and do the work.
 PODMAN_PACKAGES=(podman-6.1.3-1.fc45 podman-compose passt buildah skopeo container-selinux)
 
 # Every image a lab or playground uses, pinned by tag and digest. The digest
@@ -134,14 +139,31 @@ disable_linger() {
   sudo loginctl disable-linger "$LAB_USER"
 }
 
-# Copy one pinned image into a container store under its tag. Docker Hub
-# images come from mirror.gcr.io first (same digests, no pull rate limit).
+# Succeed when a container store already holds the image under its tag, at
+# the pinned digest (the course image ships every pinned image).
+# has_image <store: student|root> <name:tag> <sha256:digest>
+has_image() {
+  local store="$1" tagged="$2" digest="$3" found
+  if [[ "$store" == root ]]; then
+    found="$(sudo podman image inspect --format '{{.Digest}} {{.RepoDigests}}' "$tagged" 2>/dev/null)" || return 1
+  else
+    found="$(as_student podman image inspect --format '{{.Digest}} {{.RepoDigests}}' "$tagged" 2>/dev/null)" || return 1
+  fi
+  [[ "$found" == *"$digest"* ]]
+}
+
+# Copy one pinned image into a container store under its tag, unless it is
+# there already. Docker Hub images come from mirror.gcr.io first (same
+# digests, no pull rate limit).
 # copy_image <store: student|root> <name:tag@sha256:digest>
 copy_image() {
   local store="$1" reference="$2" tagged name digest source attempt
   tagged="${reference%@*}"
   digest="${reference#*@}"
   name="${tagged%:*}"
+  if has_image "$store" "$tagged" "$digest"; then
+    return 0
+  fi
   local sources=("$name@$digest")
   case "$name" in
     docker.io/*) sources=("mirror.gcr.io/${name#docker.io/}@$digest" "$name@$digest") ;;
