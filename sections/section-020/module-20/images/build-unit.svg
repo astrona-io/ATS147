@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">A build unit runs before the container</title>
+  <desc id="desc">The file bridge.build becomes bridge-build.service. It runs podman build in /home/student/bridge-site, the folder of the Containerfile, and tags the image localhost/bridge:1.0. The file bridge.container names bridge.build with Image=, so bridge.service requires bridge-build.service, starts after it and runs podman run with localhost/bridge:1.0.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .blue { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="ask" x="40" y="36" width="250" height="48" rx="8"/><text x="165" y="65" text-anchor="middle" class="code strong">bridge.build</text>
+  <rect class="ask" x="570" y="36" width="250" height="48" rx="8"/><text x="695" y="65" text-anchor="middle" class="code strong">bridge.container</text>
+  <path class="line" d="M570 60 H292" marker-end="url(#arrow)"/><text x="430" y="52" text-anchor="middle" class="code">Image=bridge.build</text>
+  <path class="line" d="M165 84 V125" marker-end="url(#arrow)"/>
+  <path class="line" d="M695 84 V125" marker-end="url(#arrow)"/>
+  <rect class="blue" x="40" y="130" width="250" height="90" rx="8"/><text x="165" y="156" text-anchor="middle" class="code strong">bridge-build.service</text><text x="165" y="178" text-anchor="middle" class="small">one-shot: podman build</text><text x="165" y="198" text-anchor="middle" class="small">in /home/student/bridge-site</text>
+  <rect class="box" x="330" y="146" width="200" height="58" rx="8"/><text x="430" y="172" text-anchor="middle" class="small">image in your store</text><text x="430" y="192" text-anchor="middle" class="code">localhost/bridge:1.0</text>
+  <rect class="ok" x="570" y="130" width="250" height="90" rx="8"/><text x="695" y="156" text-anchor="middle" class="code strong">bridge.service</text><text x="695" y="178" text-anchor="middle" class="small">starts after the build:</text><text x="695" y="198" text-anchor="middle" class="small">podman run localhost/bridge:1.0</text>
+  <path class="line" d="M290 175 H328" marker-end="url(#arrow)"/>
+  <path class="line" d="M530 175 H568" marker-end="url(#arrow)"/>
+</svg>

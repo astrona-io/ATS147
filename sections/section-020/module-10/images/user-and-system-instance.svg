@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">User services and system services</title>
+  <desc id="desc">On the left, a rootless Quadlet file in ~/.config/containers/systemd is read by the systemd user instance of student. It is managed with systemctl --user, starts with WantedBy=default.target and needs linger to run at boot. On the right, a rootful Quadlet file in /etc/containers/systemd is read by the systemd system instance. It is managed with sudo systemctl, starts with WantedBy=multi-user.target and runs at boot without linger.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <text x="215" y="24" text-anchor="middle" class="label">ROOTLESS (DEFAULT)</text>
+  <text x="645" y="24" text-anchor="middle" class="label">ROOTFUL (ONLY WHEN NEEDED)</text>
+  <rect class="ask" x="40" y="40" width="350" height="54" rx="8"/><text x="215" y="72" text-anchor="middle" class="code strong" style="font-size:12px">~/.config/containers/systemd/beacon.container</text>
+  <rect class="ask" x="470" y="40" width="350" height="54" rx="8"/><text x="645" y="72" text-anchor="middle" class="code strong" style="font-size:12px">/etc/containers/systemd/beacon.container</text>
+  <path class="line" d="M215 94 V129" marker-end="url(#arrow)"/>
+  <path class="line" d="M645 94 V129" marker-end="url(#arrow)"/>
+  <rect class="ok" x="40" y="134" width="350" height="62" rx="8"/><text x="215" y="160" text-anchor="middle" class="strong">systemd user instance of student</text><text x="215" y="182" text-anchor="middle" class="code">systemctl --user</text>
+  <rect class="blue" x="470" y="134" width="350" height="62" rx="8"/><text x="645" y="160" text-anchor="middle" class="strong">systemd system instance</text><text x="645" y="182" text-anchor="middle" class="code">sudo systemctl</text>
+  <rect class="box" x="40" y="214" width="350" height="62" rx="8"/><text x="215" y="240" text-anchor="middle" class="code">WantedBy=default.target</text><text x="215" y="262" text-anchor="middle" class="small">runs at boot only with linger; own image store</text>
+  <rect class="box" x="470" y="214" width="350" height="62" rx="8"/><text x="645" y="240" text-anchor="middle" class="code">WantedBy=multi-user.target</text><text x="645" y="262" text-anchor="middle" class="small">always runs at boot; root's image store</text>
+</svg>

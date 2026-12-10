@@ -1,0 +1,29 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-147-playground-020-03
+  docs:
+    guide: docs/overview.md
+runtime:
+  # Fedora 45 (SELinux enforcing) with the pinned Podman 6.1.3 packages from
+  # the frozen release repository, the learner account and every course image
+  # already in place (podman layer of astrona-io/qcow2-base-image). This image
+  # block is the same in every lab and playground of the course; only the
+  # Podman install lab and playground of ATS142 start from plain Fedora Cloud 45.
+  type: qemu
+  qemu:
+  - image:
+      type: oci
+      source: ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261209-amd64
+      checksum: "sha256:e464ba5374f305c3265c5925c3c2a75979b16eb0170a7504524faf3dbc193b00"
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false

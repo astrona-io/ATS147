@@ -243,9 +243,12 @@ wait_as_student() {
 ASTRONA_LAB_FILE
 write_file 0755 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Lab: Fedora 45 with the pinned Podman and nginx in the rootless store of
-# student. Linger is on while the image is preloaded and off at the end, so
-# the learner turns it on.
+# Lab: Fedora 45 with the pinned Podman, a systemd user session for
+# student, nginx in the rootless store, the file ~/kube-147/bridge-147.yaml
+# (ConfigMap bridge-147-config with the v1 page, PersistentVolumeClaim
+# bridge-147-data and the pod bridge-147 on port 8147), played once. A random
+# token is written to /data/token.txt in the volume; the token and the pod ID
+# are saved for the grader.
 set -euo pipefail
 lab="ats-147-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -256,12 +259,64 @@ source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
 preload_image "$IMAGE_NGINX"
-disable_linger
+write_student_file kube-147/bridge-147.yaml <<'YAML'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bridge-147-config
+data:
+  index.html: |
+    <h1>bridge-147 v1</h1>
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bridge-147-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bridge-147
+spec:
+  containers:
+  - name: web
+    image: docker.io/library/nginx:1.30.8-alpine
+    ports:
+    - containerPort: 80
+      hostPort: 8147
+    volumeMounts:
+    - name: site
+      mountPath: /usr/share/nginx/html
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: site
+    configMap:
+      name: bridge-147-config
+  - name: data
+    persistentVolumeClaim:
+      claimName: bridge-147-data
+YAML
+as_student podman kube play /home/student/kube-147/bridge-147.yaml >/dev/null
+wait_as_student 30 curl -fsS http://localhost:8147/
+data_token="$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+as_student podman exec bridge-147-web sh -c "printf '%s\n' '$data_token' > /data/token.txt"
+sudo mkdir -p /var/lib/astrona-147
+printf '%s\n' "$data_token" | sudo tee /var/lib/astrona-147/bridge-147-data.token >/dev/null
+as_student podman pod inspect bridge-147 --format '{{.Id}}' | sudo tee /var/lib/astrona-147/bridge-147.id >/dev/null
 ASTRONA_LAB_FILE
 write_file 0755 solution/apply.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
-# Reference solution: a Quadlet file for beacon-147 with WantedBy=default.target,
-# linger for student, a daemon-reload and a start of the user service.
+# Reference solution, in the order of solution.md: add the Secret
+# bridge-147-secret and DB_PASSWORD to bridge-147.yaml and replace the pod,
+# then change the page to v2 and replace the pod again. Both replacements use
+# podman kube play --replace, so the volume bridge-147-data stays.
 set -euo pipefail
 lab="ats-147-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -269,22 +324,124 @@ if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
   exit 1
 fi
 source "$(dirname "$0")/../bootstrap/helpers.sh"
-write_student_file .config/containers/systemd/beacon-147.container <<'UNIT'
-[Unit]
-Description=beacon-147 web server
-
-[Container]
-ContainerName=beacon-147
-Image=docker.io/library/nginx:1.30.8-alpine
-PublishPort=8147:80
-
-[Install]
-WantedBy=default.target
-UNIT
-enable_linger
-as_student systemctl --user daemon-reload
-as_student systemctl --user start beacon-147.service
-wait_as_student 30 curl -fsS http://localhost:8147/
+write_student_file kube-147/bridge-147.yaml <<'YAML'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bridge-147-config
+data:
+  index.html: |
+    <h1>bridge-147 v1</h1>
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bridge-147-secret
+data:
+  password: Y2FyZ28tMTQ3LXBhc3M=
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bridge-147-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bridge-147
+spec:
+  containers:
+  - name: web
+    image: docker.io/library/nginx:1.30.8-alpine
+    ports:
+    - containerPort: 80
+      hostPort: 8147
+    env:
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: bridge-147-secret
+          key: password
+    volumeMounts:
+    - name: site
+      mountPath: /usr/share/nginx/html
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: site
+    configMap:
+      name: bridge-147-config
+  - name: data
+    persistentVolumeClaim:
+      claimName: bridge-147-data
+YAML
+as_student podman kube play --replace /home/student/kube-147/bridge-147.yaml
+wait_as_student 30 sh -c 'podman exec bridge-147-web printenv DB_PASSWORD | grep -qx cargo-147-pass'
+write_student_file kube-147/bridge-147.yaml <<'YAML'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bridge-147-config
+data:
+  index.html: |
+    <h1>bridge-147 v2</h1>
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bridge-147-secret
+data:
+  password: Y2FyZ28tMTQ3LXBhc3M=
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bridge-147-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bridge-147
+spec:
+  containers:
+  - name: web
+    image: docker.io/library/nginx:1.30.8-alpine
+    ports:
+    - containerPort: 80
+      hostPort: 8147
+    env:
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: bridge-147-secret
+          key: password
+    volumeMounts:
+    - name: site
+      mountPath: /usr/share/nginx/html
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: site
+    configMap:
+      name: bridge-147-config
+  - name: data
+    persistentVolumeClaim:
+      claimName: bridge-147-data
+YAML
+as_student podman kube play --replace /home/student/kube-147/bridge-147.yaml
+wait_as_student 30 sh -c 'curl -fsS http://localhost:8147/ | grep -q "bridge-147 v2"'
 ASTRONA_LAB_FILE
 write_file 0755 testing/check.py <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env python3
@@ -447,47 +604,52 @@ if __name__ == '__main__':
 ASTRONA_LAB_FILE
 write_file 0644 testing/live.py <<'ASTRONA_LAB_FILE'
 # Live checks for ats-147-lab-010-02-01. Runs inside testing/check.py.
-# A reboot is never done: the boot check reads linger, the generated unit
-# and the link that the Quadlet generator made from WantedBy=default.target.
+# The pod bridge-147 must be a new pod from ~/kube-147/bridge-147.yaml, with
+# the container bridge-147-web as podman kube play names it, and the volume
+# bridge-147-data must still hold the token that the lab start wrote.
 
-UNIT_FILE = '.config/containers/systemd/beacon-147.container'
+def saved_value(name):
+    result = command(['sudo', '-n', 'cat', '/var/lib/astrona-147/' + name], success=False)
+    assert result.returncode == 0, 'The lab start state is missing; restart the lab'
+    return result.stdout.strip()
 
-def unit_lines():
-    text = user_file(UNIT_FILE)
-    return [line.strip().replace(' = ', '=') for line in text.splitlines()]
+def require_web():
+    assert exists('pod', 'bridge-147'), 'The pod bridge-147 does not exist'
+    assert exists('container', 'bridge-147-web'), 'The container bridge-147-web does not exist; create the pod with podman kube play'
+    container = inspect('container', 'bridge-147-web')
+    assert container.get('State', {}).get('Running') is True, 'The container bridge-147-web must be running'
+    return container
 
-def systemctl(*args):
-    return as_user(['systemctl', '--user', *args], success=False)
+if wants('secret-env'):
+    assert exists('secret', 'bridge-147-secret'), 'The Podman secret bridge-147-secret does not exist; add the Secret to the file and play it'
+    text = user_file('kube-147/bridge-147.yaml')
+    assert 'kind: Secret' in text, 'bridge-147.yaml does not define a Secret'
+    assert 'name: bridge-147-secret' in text, 'bridge-147.yaml does not name the Secret bridge-147-secret'
+    assert 'secretKeyRef' in text, 'bridge-147.yaml does not read DB_PASSWORD from the Secret with secretKeyRef'
+    container = require_web()
+    environment = container.get('Config', {}).get('Env') or []
+    assert 'DB_PASSWORD=cargo-147-pass' in environment, 'bridge-147-web has no DB_PASSWORD=cargo-147-pass; check the base64 value and replace the pod'
 
-if wants('unit-file'):
-    lines = unit_lines()
-    assert '[Container]' in lines, 'beacon-147.container has no [Container] section'
-    assert 'ContainerName=beacon-147' in lines, 'beacon-147.container must set ContainerName=beacon-147'
-    assert 'Image=docker.io/library/nginx:1.30.8-alpine' in lines, 'beacon-147.container must use docker.io/library/nginx:1.30.8-alpine'
-    assert 'PublishPort=8147:80' in lines, 'beacon-147.container must publish 8147:80'
-
-if wants('starts-at-boot'):
-    lines = unit_lines()
-    assert '[Install]' in lines and 'WantedBy=default.target' in lines, 'beacon-147.container needs [Install] with WantedBy=default.target'
-    linger = command(['loginctl', 'show-user', USER, '-p', 'Linger'], success=False)
-    assert linger.stdout.strip() == 'Linger=yes', 'Linger is not on for student'
-    enabled = systemctl('is-enabled', 'beacon-147.service')
-    assert enabled.stdout.strip() == 'generated', 'systemd has no generated unit beacon-147.service; run systemctl --user daemon-reload'
-    uid = pwd.getpwnam(USER).pw_uid
-    link = f'/run/user/{uid}/systemd/generator/default.target.wants/beacon-147.service'
-    assert command(['sudo', '-n', 'test', '-e', link], success=False).returncode == 0, 'default.target does not want beacon-147.service'
-
-if wants('service-running'):
-    unit_lines()
-    active = systemctl('is-active', 'beacon-147.service')
-    assert active.stdout.strip() == 'active', 'beacon-147.service is not active'
-    assert exists('container', 'beacon-147'), 'The container beacon-147 does not exist'
-    container = inspect('container', 'beacon-147')
-    assert container.get('State', {}).get('Running') is True, 'The container beacon-147 must be running'
-    labels = container.get('Config', {}).get('Labels') or {}
-    assert labels.get('PODMAN_SYSTEMD_UNIT') == 'beacon-147.service', 'beacon-147 must be started by beacon-147.service, not by podman run'
+if wants('page-v2'):
+    text = user_file('kube-147/bridge-147.yaml')
+    assert '<h1>bridge-147 v2</h1>' in text, 'The ConfigMap in bridge-147.yaml does not hold the v2 page'
+    require_web()
     page = as_user(['curl', '-fsS', 'http://localhost:8147/'], success=False)
-    assert 'Welcome to nginx!' in page.stdout, 'Port 8147 does not serve the nginx page'
+    assert page.returncode == 0, 'Nothing answers on http://localhost:8147/'
+    assert '<h1>bridge-147 v2</h1>' in page.stdout, 'Port 8147 still serves the old page; replace the pod'
+
+if wants('data-kept'):
+    assert exists('pod', 'bridge-147'), 'The pod bridge-147 does not exist'
+    pod = inspect('pod', 'bridge-147')
+    assert pod.get('Id') != saved_value('bridge-147.id'), 'bridge-147 is still the original pod; play the changed file with --replace'
+    assert pod.get('State') == 'Running', 'The pod bridge-147 must be running'
+    container = require_web()
+    assert container.get('Pod') == pod.get('Id'), 'bridge-147-web must belong to the pod bridge-147'
+    mounts = [mount for mount in container.get('Mounts') or [] if mount.get('Destination') == '/data']
+    assert mounts and mounts[0].get('Name') == 'bridge-147-data', 'bridge-147-web must mount the volume bridge-147-data at /data'
+    token = podman('exec', 'bridge-147-web', 'cat', '/data/token.txt', success=False)
+    assert token.returncode == 0, 'The volume bridge-147-data no longer holds token.txt'
+    assert token.stdout.strip() == saved_value('bridge-147-data.token'), 'token.txt in bridge-147-data changed; keep the volume'
 ASTRONA_LAB_FILE
 write_file 0644 testing/requirements.json <<'ASTRONA_LAB_FILE'
 {
@@ -554,21 +716,21 @@ fi
 lab_directory="$(cd "$(dirname "$0")" && pwd)"
 python3 "$lab_directory/testing/check.py" "$@"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-service-running.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-data-kept.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-starts-at-boot.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-page-v2.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail
 outcome="$(basename "$0" .sh)"
 exec bash "$(cd "$(dirname "$0")/.." && pwd)/validate.sh" "${outcome#validate-}"
 ASTRONA_LAB_FILE
-write_file 0755 validation/validate-unit-file.sh <<'ASTRONA_LAB_FILE'
+write_file 0755 validation/validate-secret-env.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Grades the outcome this file is named after (validate-<outcome>.sh).
 set -euo pipefail

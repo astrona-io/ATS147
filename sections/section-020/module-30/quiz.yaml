@@ -1,0 +1,149 @@
+# Knowledge check for section 020, module 30. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats147-020-03
+course_id: ATS147
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-30
+  title: Debug Quadlet
+placement:
+  position: after
+  reading: sections/section-020/module-30/course-100-summary.md
+questions:
+- id: ats147-020-03-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tell a rejected Quadlet file from a service that fails to start.
+  source_readings:
+  - sections/section-020/module-30/course-010-find-generator-errors.md
+  prompt: After systemctl --user daemon-reload, systemctl --user start beacon.service prints "Unit beacon.service not found." What does that tell you?
+  options:
+  - id: a
+    text: The Quadlet generator rejected beacon.container and wrote no unit.
+    explanation: Correct.
+  - id: b
+    text: Podman could not pull the image of the container.
+    explanation: A pull error happens at start, and the unit must exist for systemd to start it.
+  - id: c
+    text: Another container already holds the published port.
+    explanation: A port clash makes the start job fail; the unit still exists.
+  correct_option: a
+  explanation: Without a generated unit, systemd has no beacon.service at all, so the problem is in the Quadlet file.
+- id: ats147-020-03-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Run the Quadlet generator in dry-run mode.
+  source_readings:
+  - sections/section-020/module-30/course-010-find-generator-errors.md
+  prompt: Which command shows the generator errors for the Quadlet files of your user without changing anything?
+  options:
+  - id: a
+    text: /usr/lib/systemd/system-generators/podman-system-generator --user --dryrun
+    explanation: Correct.
+  - id: b
+    text: systemctl --user daemon-reload
+    explanation: daemon-reload runs the generator but prints none of its errors.
+  - id: c
+    text: podman ps -a
+    explanation: podman ps lists containers; a rejected file has no container.
+  correct_option: a
+  explanation: In dry-run mode the generator prints its messages and the units it would write, and writes nothing.
+- id: ats147-020-03-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Check one unit with systemd-analyze.
+  source_readings:
+  - sections/section-020/module-30/course-010-find-generator-errors.md
+  prompt: What does systemd-analyze --user --generators=true verify beacon.service print when beacon.container is correct?
+  options:
+  - id: a
+    text: Nothing, and it ends with exit status 0.
+    explanation: Correct.
+  - id: b
+    text: The full generated unit.
+    explanation: The dry run prints the unit; verify only reports problems.
+  - id: c
+    text: The line "processing encountered some errors".
+    explanation: The generator prints that line only when a file has an error.
+  correct_option: a
+  explanation: systemd-analyze verify runs the generators, checks the unit and stays silent when everything is correct.
+- id: ats147-020-03-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Fix a reference to a missing Quadlet file.
+  source_readings:
+  - sections/section-020/module-30/course-010-find-generator-errors.md
+  prompt: The pod file is starfleet.pod. Which line in bridge.container joins that pod?
+  options:
+  - id: a
+    text: Pod=starfleet.pod
+    explanation: Correct.
+  - id: b
+    text: Pod=starfleet
+    explanation: The value must name the Quadlet file, with its .pod extension.
+  - id: c
+    text: Pod=starfleet-pod.service
+    explanation: That is the generated service, not the Quadlet file that Pod= expects.
+  correct_option: a
+  explanation: Pod= names a Quadlet .pod file; the generator rejects the file when that file does not exist.
+- id: ats147-020-03-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Find generator errors in the journal.
+  source_readings:
+  - sections/section-020/module-30/course-010-find-generator-errors.md
+  prompt: Someone else reloaded systemd for your user. Where do you find the generator messages of that reload?
+  options:
+  - id: a
+    text: journalctl --user -b -g quadlet-generator
+    explanation: Correct.
+  - id: b
+    text: podman logs beacon
+    explanation: No container exists for a rejected file, so it has no log.
+  - id: c
+    text: podman events
+    explanation: Podman events list container actions, not generator messages.
+  correct_option: a
+  explanation: The systemd user instance writes the generator messages into the journal of your user.
+- id: ats147-020-03-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Read the log of a failed dependency.
+  source_readings:
+  - sections/section-020/module-30/course-020-read-service-failures.md
+  prompt: beacon.container has Pod=starfleet.pod. Starting beacon.service prints "A dependency job for beacon.service failed." Which log do you read first?
+  options:
+  - id: a
+    text: journalctl --user -u starfleet-pod.service
+    explanation: Correct.
+  - id: b
+    text: journalctl --user -u beacon.service
+    explanation: systemd never tried beacon.service; the pod service failed first.
+  - id: c
+    text: journalctl --user -b -g quadlet-generator
+    explanation: The generator accepted both files, because the units exist.
+  correct_option: a
+  explanation: The container service needs the pod service, so read the log of the unit that failed first.
+- id: ats147-020-03-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Clear a service that systemd stopped retrying.
+  source_readings:
+  - sections/section-020/module-30/course-020-read-service-failures.md
+  prompt: You freed the port, but starting starfleet-pod.service still fails after "Start request repeated too quickly." What do you run first?
+  options:
+  - id: a
+    text: systemctl --user reset-failed starfleet-pod.service
+    explanation: Correct.
+  - id: b
+    text: podman pod rm -f starfleet
+    explanation: The pod is not the problem; systemd refuses new starts for a short time.
+  - id: c
+    text: systemctl --user daemon-reload
+    explanation: A reload reads the unit files again but does not clear the failed state.
+  correct_option: a
+  explanation: reset-failed clears the failed state and the start counter, so the next start runs.

@@ -1,0 +1,111 @@
+# Knowledge check for section 030, module 30. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats147-030-03
+course_id: ATS147
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-030/module-30
+  title: 'Next Step: Kind On Podman'
+placement:
+  position: after
+  reading: sections/section-030/module-30/course-100-summary.md
+questions:
+- id: ats147-030-03-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what a kind node is.
+  source_readings:
+  - sections/section-030/module-30/course-010-kind-on-podman.md
+  prompt: You create a kind cluster with Podman as the provider. What is a node of that cluster?
+  options:
+  - id: a
+    text: A virtual machine that podman machine creates
+    explanation: kind starts containers, not virtual machines.
+  - id: b
+    text: A container started from the kindest/node image
+    explanation: Correct.
+  - id: c
+    text: A pod that podman kube play creates
+    explanation: kind does not use podman kube play.
+  correct_option: b
+  explanation: Each node is one container that runs systemd, a container runtime and the Kubernetes programs.
+- id: ats147-030-03-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create a kind cluster with Podman as the provider.
+  source_readings:
+  - sections/section-030/module-30/course-010-kind-on-podman.md
+  prompt: Which command makes kind create a cluster with Podman instead of Docker?
+  options:
+  - id: a
+    text: KIND_EXPERIMENTAL_PROVIDER=podman kind create cluster
+    explanation: Correct.
+  - id: b
+    text: kind create cluster --engine podman
+    explanation: kind has no --engine flag; it reads the provider from an environment variable.
+  - id: c
+    text: podman kind create cluster
+    explanation: Podman has no kind subcommand.
+  correct_option: a
+  explanation: The environment variable KIND_EXPERIMENTAL_PROVIDER selects the provider.
+- id: ats147-030-03-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create a kind cluster with Podman as the provider.
+  source_readings:
+  - sections/section-030/module-30/course-010-kind-on-podman.md
+  prompt: You created a cluster with kind create cluster --name kind-2. Which kubectl context talks to it?
+  options:
+  - id: a
+    text: kind-2
+    explanation: kind puts kind- in front of the cluster name.
+  - id: b
+    text: kind
+    explanation: That is the default cluster name, not a context.
+  - id: c
+    text: kind-kind-2
+    explanation: Correct.
+  correct_option: c
+  explanation: The context is kind- followed by the cluster name.
+- id: ats147-030-03-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Prepare a rootless Podman host for kind.
+  source_readings:
+  - sections/section-030/module-30/course-010-kind-on-podman.md
+  prompt: kind create cluster with rootless Podman stops with "requires cgroup controllers [memory, pids, cpu], but they are not available". What is missing?
+  options:
+  - id: a
+    text: The kindest/node image
+    explanation: A missing image is pulled; it does not cause a cgroup error.
+  - id: b
+    text: Delegation of the cgroup controllers to your user
+    explanation: Correct. On systemd older than 252, add Delegate=yes for user@.service.
+  - id: c
+    text: Root rights for kind
+    explanation: kind supports rootless Podman once delegation is in place.
+  correct_option: b
+  explanation: A node container manages its own cgroups, so the user needs the cpu, memory and pids controllers delegated.
+- id: ats147-030-03-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Load a Podman image into a kind cluster.
+  source_readings:
+  - sections/section-030/module-30/course-020-load-podman-images-into-kind.md
+  prompt: You built localhost/beacon:1.0 with podman build. How do you make it available to the pods of the kind cluster?
+  options:
+  - id: a
+    text: Nothing; the nodes read the Podman image store of your user.
+    explanation: Each node has its own image store.
+  - id: b
+    text: podman save -o beacon.tar localhost/beacon:1.0, then kind load image-archive beacon.tar
+    explanation: Correct.
+  - id: c
+    text: podman push localhost/beacon:1.0 kind-control-plane
+    explanation: A node is not a registry.
+  correct_option: b
+  explanation: kind load image-archive copies the archive into every node of the cluster.

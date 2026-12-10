@@ -1,9 +1,9 @@
-# Run A Web Server As A User Service That Survives A Reboot
+# Add A Secret And Roll Out A ConfigMap Change With kube play
 
-You start as `student` on a Fedora 45 machine with Podman. The image `docker.io/library/nginx:1.30.8-alpine` is in your store. The `beacon-147` web server must run as a systemd service of `student` and come back after every reboot, before anyone logs in.
+You start as `student` on a Fedora 45 machine with Podman. The pod `bridge-147` runs from `~/kube-147/bridge-147.yaml`: the container `web` serves the page from the ConfigMap `bridge-147-config` on port 8147, and keeps its data in the PersistentVolumeClaim `bridge-147-data` at `/data`. The team needs a database password in the pod and a new start page, without losing the data.
 
-1. The Quadlet file `~/.config/containers/systemd/beacon-147.container` runs the container `beacon-147` from that image and publishes port 8147 to port 80.
-2. `beacon-147.service` starts with `default.target`, and the services of `student` run at boot without a login.
-3. `beacon-147.service` is active now and answers on `http://localhost:8147/`.
+1. `~/kube-147/bridge-147.yaml` defines a Secret `bridge-147-secret` with the key `password` and the value `cargo-147-pass`, and the running container `bridge-147-web` gets that value as the environment variable `DB_PASSWORD`.
+2. The ConfigMap `bridge-147-config` in the file holds the page `<h1>bridge-147 v2</h1>`, and `http://localhost:8147/` serves it.
+3. The running pod `bridge-147` is a new pod created from the file, and the volume `bridge-147-data` still holds the file `token.txt` it had at the start.
 
-Use `sudo` only to change linger. Do not use `podman generate systemd` or `podman run`, and do not reboot.
+Work as `student`, not as root. Do not remove the volume `bridge-147-data`, and do not change the image, the port or the names in the file.

@@ -130,7 +130,7 @@ questions:
   difficulty: beginner
   learning_objective: Write a Quadlet container unit.
   source_readings:
-  - sections/section-010/module-20/course-010-quadlet-container-units.md
+  - sections/section-020/module-10/course-010-quadlet-container-units.md
   prompt: You saved beacon.container in the Quadlet folder of student. What turns it into beacon.service?
   options:
   - id: a
@@ -149,7 +149,7 @@ questions:
   difficulty: intermediate
   learning_objective: Write a Quadlet container unit.
   source_readings:
-  - sections/section-010/module-20/course-010-quadlet-container-units.md
+  - sections/section-020/module-10/course-010-quadlet-container-units.md
   prompt: Why does every start of a Quadlet service create a fresh container?
   options:
   - id: a
@@ -168,7 +168,7 @@ questions:
   difficulty: beginner
   learning_objective: Start a user service at boot.
   source_readings:
-  - sections/section-010/module-20/course-020-start-at-boot.md
+  - sections/section-020/module-10/course-020-start-at-boot.md
   prompt: Which line in a Quadlet file links a user service to the boot?
   options:
   - id: a
@@ -187,7 +187,7 @@ questions:
   difficulty: intermediate
   learning_objective: Start a user service at boot.
   source_readings:
-  - sections/section-010/module-20/course-020-start-at-boot.md
+  - sections/section-020/module-10/course-020-start-at-boot.md
   prompt: systemctl --user enable beacon.service fails for a Quadlet unit. Why?
   options:
   - id: a
@@ -206,7 +206,7 @@ questions:
   difficulty: beginner
   learning_objective: Keep user services running without a login.
   source_readings:
-  - sections/section-010/module-20/course-020-start-at-boot.md
+  - sections/section-020/module-10/course-020-start-at-boot.md
   prompt: Which command makes the user instance of student start at boot?
   options:
   - id: a
@@ -225,7 +225,7 @@ questions:
   difficulty: intermediate
   learning_objective: Group containers and storage with Quadlet.
   source_readings:
-  - sections/section-010/module-20/course-030-pods-and-volumes.md
+  - sections/section-020/module-10/course-030-pods-and-volumes.md
   prompt: cargo.volume has only an empty [Volume] section. What is the volume called?
   options:
   - id: a
@@ -244,7 +244,7 @@ questions:
   difficulty: beginner
   learning_objective: Restart an unhealthy container.
   source_readings:
-  - sections/section-010/module-30/course-010-health-checks.md
+  - sections/section-030/module-10/course-010-health-checks.md
   prompt: Which flag makes Podman restart a container that turns unhealthy?
   options:
   - id: a
@@ -263,7 +263,7 @@ questions:
   difficulty: intermediate
   learning_objective: Add a health check to a container.
   source_readings:
-  - sections/section-010/module-30/course-010-health-checks.md
+  - sections/section-030/module-10/course-010-health-checks.md
   prompt: nginx hangs but its process still runs. What does podman ps show without a health check?
   options:
   - id: a
@@ -282,7 +282,7 @@ questions:
   difficulty: intermediate
   learning_objective: Update services with podman auto-update.
   source_readings:
-  - sections/section-010/module-30/course-020-automatic-updates.md
+  - sections/section-030/module-10/course-020-automatic-updates.md
   prompt: Which three things does a container need for podman auto-update?
   options:
   - id: a
@@ -301,7 +301,7 @@ questions:
   difficulty: beginner
   learning_objective: Update services with podman auto-update.
   source_readings:
-  - sections/section-010/module-30/course-020-automatic-updates.md
+  - sections/section-030/module-10/course-020-automatic-updates.md
   prompt: What does podman auto-update do when the restarted unit fails?
   options:
   - id: a
@@ -315,3 +315,129 @@ questions:
     explanation: Only --rollback=false does this.
   correct_option: b
   explanation: Rollback keeps the service running on the old image.
+- id: ats147-final-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Roll out a ConfigMap change with podman kube play --replace.
+  source_readings:
+  - sections/section-010/module-20/course-030-change-and-replace.md
+  prompt: The pod bridge runs from bridge.yaml. You change the page in its ConfigMap. Which command makes the pod
+    serve the new page and keeps the data in the volume bridge-data?
+  options:
+  - id: a
+    text: podman kube play bridge.yaml
+    explanation: This fails because the pod bridge already exists.
+  - id: b
+    text: podman kube play --replace bridge.yaml
+    explanation: Correct. Podman removes and recreates the pod and keeps the named volumes.
+  - id: c
+    text: podman kube down --force bridge.yaml, then podman kube play bridge.yaml
+    explanation: --force also removes the volumes, so the data in bridge-data is lost.
+  correct_option: b
+  explanation: A running pod keeps the values it was created with. --replace recreates it from the file; named volumes
+    survive.
+- id: ats147-final-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Connect a container to Quadlet network, volume and build units.
+  source_readings:
+  - sections/section-020/module-20/course-010-network-and-volume-units.md
+  - sections/section-020/module-20/course-020-image-and-build-units.md
+  prompt: bridge.container sets Image=bridge.build and Network=starfleet.network. What does the Quadlet generator
+    add to bridge.service because of these lines?
+  options:
+  - id: a
+    text: Requires= and After= for bridge-build.service and starfleet-network.service
+    explanation: Correct.
+  - id: b
+    text: WantedBy=default.target for both services
+    explanation: WantedBy= comes only from an [Install] section that you write.
+  - id: c
+    text: Nothing; you must start the build and network services by hand
+    explanation: Naming the files makes systemd start those services first.
+  - id: d
+    text: A podman pod that holds the build and the network
+    explanation: Build and network units do not create pods.
+  correct_option: a
+  explanation: Naming a Quadlet file makes the generator use the real object name in podman run and add Requires=
+    and After= for its service.
+- id: ats147-final-q19
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Tell a rejected Quadlet file from a service that fails to start.
+  source_readings:
+  - sections/section-020/module-30/course-010-find-generator-errors.md
+  prompt: systemctl --user daemon-reload printed nothing, but systemctl --user start bridge.service answers "Unit
+    bridge.service not found." Which command shows the reason?
+  options:
+  - id: a
+    text: systemd-analyze --user --generators=true verify bridge.service
+    explanation: Correct.
+  - id: b
+    text: journalctl --user -u bridge.service
+    explanation: The unit was never generated or started, so it has no log of its own.
+  - id: c
+    text: podman logs bridge
+    explanation: No container exists for a file that the generator rejected.
+  correct_option: a
+  explanation: systemd-analyze verify runs the generators and prints the Quadlet error for the file.
+- id: ats147-final-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Roll back a failed podman auto-update.
+  source_readings:
+  - sections/section-030/module-20/course-020-roll-back-a-failed-update.md
+  prompt: Which Quadlet setting lets podman auto-update detect that a new image never turns healthy and roll the
+    service back?
+  options:
+  - id: a
+    text: Notify=healthy
+    explanation: Correct. The restart then fails when the container never turns healthy, which starts the rollback.
+  - id: b
+    text: HealthOnFailure=restart
+    explanation: Podman restarts the container, but the systemd restart already counted as a success.
+  - id: c
+    text: AutoUpdate=local
+    explanation: local compares with the local store; it does not decide whether an update failed.
+  correct_option: a
+  explanation: Without Notify=healthy, Podman sends the ready message as soon as the container starts, and the update
+    reports true.
+- id: ats147-final-q21
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Restart an unhealthy Quadlet service through systemd.
+  source_readings:
+  - sections/section-030/module-20/course-010-health-actions-in-systemd.md
+  prompt: In a Quadlet .container file, where does Restart=on-failure go?
+  options:
+  - id: a
+    text: In the [Container] section
+    explanation: Quadlet rejects Restart= there and writes no unit.
+  - id: b
+    text: In the [Service] section
+    explanation: Correct. Quadlet copies it into the generated unit.
+  - id: c
+    text: In the [Install] section
+    explanation: '[Install] only says which target starts the unit.'
+  correct_option: b
+  explanation: Restart= is a systemd setting, so it belongs in [Service].
+- id: ats147-final-q22
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Load a Podman image into a kind cluster.
+  source_readings:
+  - sections/section-030/module-30/course-020-load-podman-images-into-kind.md
+  prompt: You loaded localhost/beacon:latest into a kind cluster, but the pod fails to pull it. What is the likely
+    cause?
+  options:
+  - id: a
+    text: Kubernetes pulls images tagged latest by default and ignores the loaded copy.
+    explanation: Correct. Use another tag and imagePullPolicy IfNotPresent.
+  - id: b
+    text: kind load image-archive only loads into the first node.
+    explanation: It loads into every node of the cluster.
+  - id: c
+    text: The image must be pushed to Docker Hub first.
+    explanation: Loading the archive puts it in the nodes without a registry.
+  correct_option: a
+  explanation: For the tag latest, the default pull policy is Always.

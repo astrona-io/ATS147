@@ -1,0 +1,190 @@
+# Knowledge check for section 020, module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats147-010-02
+course_id: ATS147
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-10
+  title: Quadlet And systemd
+placement:
+  position: after
+  reading: sections/section-020/module-10/course-100-summary.md
+questions:
+- id: ats147-010-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a Quadlet container unit.
+  source_readings:
+  - sections/section-020/module-10/course-010-quadlet-container-units.md
+  prompt: Where does Quadlet look for the .container files of the user student?
+  options:
+  - id: a
+    text: ~/.config/containers/systemd/
+    explanation: Correct.
+  - id: b
+    text: /etc/systemd/system/
+    explanation: That folder holds system units, not user Quadlet files.
+  - id: c
+    text: ~/.local/share/containers/storage/
+    explanation: That is the container store.
+  correct_option: a
+  explanation: For a rootless user, Quadlet reads ~/.config/containers/systemd/ among other user folders.
+- id: ats147-010-02-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a Quadlet container unit.
+  source_readings:
+  - sections/section-020/module-10/course-010-quadlet-container-units.md
+  prompt: You saved beacon.container. Which command makes systemd create beacon.service from it?
+  options:
+  - id: a
+    text: systemctl --user enable beacon.container
+    explanation: systemctl does not read .container files.
+  - id: b
+    text: systemctl --user daemon-reload
+    explanation: Correct. The reload runs the Quadlet generator.
+  - id: c
+    text: podman generate systemd beacon
+    explanation: That command is deprecated and reads a container, not a file.
+  correct_option: b
+  explanation: The Quadlet generator runs on every daemon-reload and writes the service unit.
+- id: ats147-010-02-q03
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Write a Quadlet container unit.
+  source_readings:
+  - sections/section-020/module-10/course-010-quadlet-container-units.md
+  prompt: A .container file has no ContainerName= key. What is the container of beacon.service called?
+  options:
+  - id: a
+    text: beacon
+    explanation: Only ContainerName=beacon gives this name.
+  - id: b
+    text: A random name such as happy_turing
+    explanation: Quadlet always sets a name.
+  - id: c
+    text: systemd-beacon
+    explanation: Correct.
+  correct_option: c
+  explanation: Quadlet names the container systemd-%N unless ContainerName= sets another name.
+- id: ats147-010-02-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why Quadlet replaces podman generate systemd.
+  source_readings:
+  - sections/section-020/module-10/course-010-quadlet-container-units.md
+  prompt: What is the status of podman generate systemd in Podman 6?
+  options:
+  - id: a
+    text: It is deprecated; Podman recommends Quadlet instead.
+    explanation: Correct.
+  - id: b
+    text: It is the recommended way to write units.
+    explanation: Its help text recommends Quadlet.
+  - id: c
+    text: It writes Quadlet files.
+    explanation: It writes full systemd units for one container or pod.
+  correct_option: a
+  explanation: Quadlet files are short and the generator rebuilds the unit on every reload.
+- id: ats147-010-02-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Start a user service at boot.
+  source_readings:
+  - sections/section-020/module-10/course-020-start-at-boot.md
+  prompt: systemctl --user is-enabled beacon.service prints generated. What does this tell you?
+  options:
+  - id: a
+    text: The service failed to start.
+    explanation: is-enabled says nothing about whether it runs.
+  - id: b
+    text: systemd made the unit from a Quadlet file; it does not prove that a target wants it.
+    explanation: Correct.
+  - id: c
+    text: The service starts at boot for sure.
+    explanation: is-enabled says generated even without [Install].
+  correct_option: b
+  explanation: Check WantedBy=default.target and the dependencies of default.target to prove the boot link.
+- id: ats147-010-02-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Start a user service at boot.
+  source_readings:
+  - sections/section-020/module-10/course-020-start-at-boot.md
+  prompt: Which line in a Quadlet file makes a user service start at boot?
+  options:
+  - id: a
+    text: WantedBy=multi-user.target in the [Container] section
+    explanation: multi-user.target belongs to the system instance, and [Install] is the right section.
+  - id: b
+    text: Restart=always in the [Service] section
+    explanation: Restart restarts a failed service; it does not start it at boot.
+  - id: c
+    text: WantedBy=default.target in the [Install] section
+    explanation: Correct.
+  correct_option: c
+  explanation: The generator links the service into default.target.wants from WantedBy=default.target.
+- id: ats147-010-02-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Keep user services running without a login.
+  source_readings:
+  - sections/section-020/module-10/course-020-start-at-boot.md
+  prompt: Without a login, the services of student do not start after a reboot. What fixes this?
+  options:
+  - id: a
+    text: sudo loginctl enable-linger student
+    explanation: Correct.
+  - id: b
+    text: systemctl --user enable --now beacon.service
+    explanation: Quadlet units cannot be enabled, and this does not start the user instance at boot.
+  - id: c
+    text: podman machine start
+    explanation: podman machine runs a VM on macOS and Windows.
+  correct_option: a
+  explanation: Linger makes systemd start the user instance at boot and keep it without a login.
+- id: ats147-010-02-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Group containers and storage with Quadlet.
+  source_readings:
+  - sections/section-020/module-10/course-030-pods-and-volumes.md
+  prompt: bridge.container must join the pod from starfleet.pod. Which line is right?
+  options:
+  - id: a
+    text: PodName=starfleet
+    explanation: PodName belongs in the .pod file.
+  - id: b
+    text: Pod=starfleet.pod
+    explanation: Correct. The value names the Quadlet file.
+  - id: c
+    text: Pod=starfleet
+    explanation: The value must name the .pod file.
+  correct_option: b
+  explanation: Quadlet resolves Pod=<file>.pod to the pod that file creates and orders the services.
+- id: ats147-010-02-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Run a rootful Quadlet system service.
+  source_readings:
+  - sections/section-020/module-10/course-040-rootful-system-services.md
+  prompt: A web server must answer on port 80, so you run it as a root Quadlet service. Which setup is right?
+  options:
+  - id: a
+    text: /etc/containers/systemd/beacon.container with WantedBy=multi-user.target, then sudo systemctl daemon-reload
+    explanation: Correct.
+  - id: b
+    text: ~/.config/containers/systemd/beacon.container with WantedBy=multi-user.target, then sudo systemctl daemon-reload
+    explanation: The system instance does not read your home folder, and multi-user.target is not a user target.
+  - id: c
+    text: /etc/containers/systemd/beacon.container with WantedBy=default.target, then systemctl --user daemon-reload
+    explanation: Your user instance does not read root's folder, and a root service uses multi-user.target.
+  - id: d
+    text: sudo podman run -d -p 80:80 with linger turned on
+    explanation: A container from podman run is not a service, and linger is for user instances.
+  correct_option: a
+  explanation: The system instance reads /etc/containers/systemd/ on sudo systemctl daemon-reload, and multi-user.target starts the service at boot.

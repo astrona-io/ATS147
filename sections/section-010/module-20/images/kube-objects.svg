@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">What podman kube play makes from bridge.yaml</title>
+  <desc id="desc">On the left, bridge.yaml holds four objects: the ConfigMap bridge-config, the Secret bridge-secret, the PersistentVolumeClaim bridge-data and the Pod bridge. podman kube play turns the ConfigMap into the volume bridge-config and an environment variable, the Secret into the Podman secret bridge-secret with driver file and the volume bridge-secret, the PersistentVolumeClaim into the named volume bridge-data, and the Pod into the pod bridge with the container bridge-web. On the right, podman kube down removes the pod and the Podman secret and keeps the three volumes.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="20" y="30" width="230" height="340" rx="10"/>
+  <text x="135" y="54" text-anchor="middle" class="label">bridge.yaml</text>
+  <rect class="ask" x="40" y="70" width="190" height="56" rx="8"/>
+  <text x="135" y="94" text-anchor="middle" class="small">ConfigMap</text>
+  <text x="135" y="114" text-anchor="middle" class="code">bridge-config</text>
+  <rect class="ask" x="40" y="146" width="190" height="56" rx="8"/>
+  <text x="135" y="170" text-anchor="middle" class="small">Secret</text>
+  <text x="135" y="190" text-anchor="middle" class="code">bridge-secret</text>
+  <rect class="ask" x="40" y="222" width="190" height="56" rx="8"/>
+  <text x="135" y="246" text-anchor="middle" class="small">PersistentVolumeClaim</text>
+  <text x="135" y="266" text-anchor="middle" class="code">bridge-data</text>
+  <rect class="ask" x="40" y="298" width="190" height="56" rx="8"/>
+  <text x="135" y="322" text-anchor="middle" class="small">Pod</text>
+  <text x="135" y="342" text-anchor="middle" class="code">bridge</text>
+  <text x="330" y="54" text-anchor="middle" class="code small">podman kube play</text>
+  <path class="line" d="M230 98 H425" marker-end="url(#arrow)"/>
+  <path class="line" d="M230 174 H425" marker-end="url(#arrow)"/>
+  <path class="line" d="M230 250 H425" marker-end="url(#arrow)"/>
+  <path class="line" d="M230 326 H425" marker-end="url(#arrow)"/>
+  <text x="330" y="90" text-anchor="middle" class="small">files + variable</text>
+  <text x="330" y="166" text-anchor="middle" class="small">secret + files</text>
+  <text x="330" y="242" text-anchor="middle" class="small">named volume</text>
+  <text x="330" y="318" text-anchor="middle" class="small">pod + container</text>
+  <rect class="ok" x="430" y="70" width="200" height="56" rx="8"/>
+  <text x="530" y="94" text-anchor="middle" class="small">volume</text>
+  <text x="530" y="114" text-anchor="middle" class="code">bridge-config</text>
+  <rect class="drop" x="430" y="146" width="200" height="56" rx="8"/>
+  <text x="530" y="170" text-anchor="middle" class="small">Podman secret, driver file</text>
+  <text x="530" y="190" text-anchor="middle" class="code">bridge-secret</text>
+  <rect class="ok" x="430" y="222" width="200" height="56" rx="8"/>
+  <text x="530" y="246" text-anchor="middle" class="small">volume</text>
+  <text x="530" y="266" text-anchor="middle" class="code">bridge-data</text>
+  <rect class="drop" x="430" y="298" width="200" height="56" rx="8"/>
+  <text x="530" y="322" text-anchor="middle" class="small">pod and container</text>
+  <text x="530" y="342" text-anchor="middle" class="code">bridge / bridge-web</text>
+  <rect class="ok" x="650" y="146" width="190" height="56" rx="8"/>
+  <text x="745" y="170" text-anchor="middle" class="small">volume</text>
+  <text x="745" y="190" text-anchor="middle" class="code">bridge-secret</text>
+  <path class="line" d="M630 174 H645" marker-end="url(#arrow)"/>
+  <text x="745" y="136" text-anchor="middle" class="small">files of the Secret</text>
+  <text x="440" y="400" class="small">after podman kube down:</text>
+  <rect class="ok" x="600" y="387" width="22" height="16" rx="3"/>
+  <text x="630" y="400" class="small">kept</text>
+  <rect class="drop" x="690" y="387" width="22" height="16" rx="3"/>
+  <text x="720" y="400" class="small">removed</text>
+</svg>

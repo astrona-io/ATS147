@@ -6,27 +6,61 @@
 
 # Podman Fundamentals - Toward Kubernetes And Services (ATS147)
 
-Learn to turn pods into Kubernetes YAML and back, run containers as systemd services with Quadlet, and keep them healthy with health checks and auto-update. This course is the sixth domain of Podman Fundamentals, the Astrona training path ATP027, and is 20% of the path. It is an Astrona course, not a certification.
+Learn to turn pods into Kubernetes YAML with settings, secrets and storage, run containers and whole applications as systemd services with Quadlet, debug them, and keep them healthy with health checks, auto-update and rollback. This course is the sixth domain of Podman Fundamentals, the Astrona training path ATP027, and is 20% of the path. It is an Astrona course, not a certification.
 
 You read how each idea works, try it in your own playground, and then prove it in a graded lab. Take the course on [Astrona](https://astrona.io/courses/podman).
 
 ## What you will learn
+
+### Kubernetes YAML
 
 **Podman and Kubernetes YAML.** Export a pod as Kubernetes YAML with `podman kube generate`, recreate it with `podman kube play` and remove it with `podman kube down`.
 
 - From Pod To YAML
 - Play And Take Down
 
-**Quadlet and systemd.** Run containers, pods and volumes as systemd user services with Quadlet, start them at boot and keep them running without a login.
+**ConfigMaps, Secrets and volumes in kube play.** Pass settings with a ConfigMap, a password with a Secret and lasting data with a PersistentVolumeClaim, and roll out a change with `podman kube play --replace`.
+
+- Settings From A ConfigMap
+- Secrets And Lasting Data
+- Change And Replace
+
+### Services With Quadlet
+
+**Quadlet and systemd.** Run containers, pods and volumes as systemd user services with Quadlet, start them at boot, keep them running without a login and know when a service must run as root.
 
 - Quadlet Container Units
 - Start At Boot
 - Pods And Volumes
+- Rootful System Services
+
+**More Quadlet unit types.** Describe networks, volumes, images and image builds as units, and run Kubernetes YAML as a service with a `.kube` unit.
+
+- Network And Volume Units
+- Image And Build Units
+- Kube Units
+
+**Debug Quadlet.** Find out why a unit was not generated or does not start, with the Quadlet dry run, `systemctl status` and `journalctl`.
+
+- Find Generator Errors
+- Read Service Failures
+
+### Health And Updates
 
 **Health checks and auto-update.** Restart a container when its health check fails, and update services to a new image with `podman auto-update`.
 
 - Health Checks
 - Automatic Updates
+
+**Auto-update rollback and health actions.** Combine health actions with systemd restarts, mark a service ready only when it is healthy, and let Podman roll back an update that fails.
+
+- Health Actions In A systemd Service
+- Roll Back A Failed Update
+
+**Next step: kind on Podman.** See how kind runs a Kubernetes cluster in Podman containers, and load your own images into it.
+
+- Kind On Podman
+- Load Podman Images Into Kind
 
 ## How the course works
 

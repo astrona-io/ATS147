@@ -1,59 +1,119 @@
 ---
 learning_objectives:
-- Run containers, pods and volumes as Quadlet user services that start at boot
+- Use a ConfigMap, a Secret and a PersistentVolumeClaim with podman kube play and roll out a change with --replace
 ---
-# Playground Guide: Quadlet And systemd
+# Playground Guide: ConfigMaps, Secrets And Volumes In kube play
 
-You work in a shell on a Fedora 45 virtual machine, logged in as `student`. Podman is installed, linger is on and the image `docker.io/library/nginx:1.30.8-alpine` is in your store. Keep this shell open while you work through the pages of the module.
+You work in a shell on a Fedora 45 virtual machine, logged in as `student`. Podman is installed, and the images `docker.io/library/nginx:1.30.8-alpine` and `docker.io/library/busybox:1.37.0` are in your store. Keep this shell open while you work through the pages of the module.
 
-## A container service
+## Build the file
 
-Save this as `~/.config/containers/systemd/beacon.container`:
+Save this as `bridge.yaml`:
 
-```ini
-[Unit]
-Description=beacon web server
-
-[Container]
-ContainerName=beacon
-Image=docker.io/library/nginx:1.30.8-alpine
-PublishPort=8080:80
-
-[Install]
-WantedBy=default.target
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bridge-config
+data:
+  MODE: production
+  index.html: |
+    <h1>bridge v1</h1>
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bridge-secret
+stringData:
+  password: cargo-pass
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bridge-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bridge
+spec:
+  containers:
+  - name: web
+    image: docker.io/library/nginx:1.30.8-alpine
+    ports:
+    - containerPort: 80
+      hostPort: 8080
+    env:
+    - name: MODE
+      valueFrom:
+        configMapKeyRef:
+          name: bridge-config
+          key: MODE
+    volumeMounts:
+    - name: site
+      mountPath: /usr/share/nginx/html
+    - name: password
+      mountPath: /etc/bridge-secret
+      readOnly: true
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: site
+    configMap:
+      name: bridge-config
+      items:
+      - key: index.html
+        path: index.html
+  - name: password
+    secret:
+      secretName: bridge-secret
+  - name: data
+    persistentVolumeClaim:
+      claimName: bridge-data
 ```
 
 Start it:
 
 ```sh
-systemctl --user daemon-reload
-systemctl --user start beacon.service
+podman kube play bridge.yaml
 ```
 
 Then check the result:
 
 ```sh
-systemctl --user status beacon.service --no-pager
-systemctl --user is-enabled beacon.service
-loginctl show-user student -p Linger
-podman quadlet list
-curl -s http://localhost:8080 | grep title
+curl -s http://localhost:8080
+podman exec bridge-web printenv MODE
+podman exec bridge-web cat /etc/bridge-secret/password
+podman secret ls
+podman volume ls
+podman exec bridge-web sh -c 'echo log-line-1 > /data/log.txt'
 ```
 
-## A pod and a volume
+## Change and replace
 
-Remove the first service, then write `cargo.volume` with only `[Volume]`, `starfleet.pod` with `[Pod]`, `PodName=starfleet` and `PublishPort=8080:80`, and `bridge.container` with `Pod=starfleet.pod` and `Volume=cargo.volume:/usr/share/nginx/html`:
+Change `bridge v1` to `bridge v2` in `bridge.yaml`, then replace the pod:
 
 ```sh
-podman quadlet rm --force beacon.container
-systemctl --user daemon-reload
-systemctl --user start bridge.service
-podman pod ps
-podman volume ls
+podman kube play --replace bridge.yaml
+```
+
+Then check the result and clean up:
+
+```sh
+curl -s http://localhost:8080
+podman exec bridge-web cat /data/log.txt
+podman kube down bridge.yaml
+podman volume rm bridge-config bridge-data bridge-secret
 ```
 
 ## Common pitfalls
 
 > [!WARNING]
-> - Run `systemctl --user daemon-reload` after every change to a Quadlet file.
-> - `systemctl --user enable` fails on Quadlet units; use `WantedBy=` instead.
+> - `podman kube play` without `--replace` fails while the pod `bridge` exists.
+> - `podman kube down` keeps the volumes, including the one with the Secret files.

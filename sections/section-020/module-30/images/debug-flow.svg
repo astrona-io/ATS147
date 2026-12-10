@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Where to look when a Quadlet service does not start</title>
+  <desc id="desc">systemctl --user start beacon.service fails in one of two ways. If systemd says Unit beacon.service not found, the Quadlet generator rejected the file: run the generator dry run, systemd-analyze --user --generators=true verify, or journalctl --user -b -g quadlet-generator, then fix the key or the referenced file. If the job failed, the unit exists but Podman stopped with an error: read systemctl --user status and journalctl --user -u for the unit that failed first, fix the cause, run reset-failed if systemd stopped retrying, and start again.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .badline { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="ask" x="280" y="20" width="300" height="50" rx="8"/>
+  <text x="430" y="50" text-anchor="middle" class="code strong">systemctl --user start beacon.service</text>
+  <path class="badline" d="M380 70 L215 110" marker-end="url(#arrowbad)"/>
+  <path class="badline" d="M480 70 L645 110" marker-end="url(#arrowbad)"/>
+  <rect class="drop" x="20" y="112" width="390" height="56" rx="8"/>
+  <text x="215" y="137" text-anchor="middle" class="code strong">Unit beacon.service not found.</text>
+  <text x="215" y="157" text-anchor="middle" class="small">the generator rejected the file</text>
+  <rect class="drop" x="450" y="112" width="390" height="56" rx="8"/>
+  <text x="645" y="137" text-anchor="middle" class="code strong">Job for beacon.service failed</text>
+  <text x="645" y="157" text-anchor="middle" class="small">the unit exists, Podman stopped with an error</text>
+  <path class="line" d="M215 168 V198" marker-end="url(#arrow)"/>
+  <path class="line" d="M645 168 V198" marker-end="url(#arrow)"/>
+  <rect class="blue" x="20" y="200" width="390" height="100" rx="8"/>
+  <text x="215" y="226" text-anchor="middle" class="code small">podman-system-generator --user --dryrun</text>
+  <text x="215" y="250" text-anchor="middle" class="code small">systemd-analyze --user --generators=true verify</text>
+  <text x="215" y="274" text-anchor="middle" class="code small">journalctl --user -b -g quadlet-generator</text>
+  <rect class="blue" x="450" y="200" width="390" height="100" rx="8"/>
+  <text x="645" y="232" text-anchor="middle" class="code small">systemctl --user status &lt;unit&gt;</text>
+  <text x="645" y="256" text-anchor="middle" class="code small">journalctl --user -u &lt;unit&gt;</text>
+  <text x="645" y="280" text-anchor="middle" class="small">read the unit that failed first</text>
+  <path class="line" d="M215 300 V328" marker-end="url(#arrow)"/>
+  <path class="line" d="M645 300 V328" marker-end="url(#arrow)"/>
+  <rect class="ok" x="20" y="330" width="390" height="50" rx="8"/>
+  <text x="215" y="352" text-anchor="middle" class="small">fix the key or the referenced file,</text>
+  <text x="215" y="370" text-anchor="middle" class="code small">systemctl --user daemon-reload</text>
+  <rect class="ok" x="450" y="330" width="390" height="50" rx="8"/>
+  <text x="645" y="352" text-anchor="middle" class="small">fix the cause (port, image, pod),</text>
+  <text x="645" y="370" text-anchor="middle" class="code small">systemctl --user reset-failed</text>
+</svg>

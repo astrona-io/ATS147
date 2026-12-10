@@ -13,8 +13,9 @@ training:
   id: ATS147
   title: 'Podman Fundamentals: Toward Kubernetes And Services'
   maturity: alpha
-  description: Turn pods into Kubernetes YAML and back, run containers as systemd services with Quadlet,
-    and keep them healthy with health checks and auto-update.
+  description: Turn pods into Kubernetes YAML with settings, secrets and storage, run containers and
+    whole applications as systemd services with Quadlet, debug them, and keep them healthy with health
+    checks, auto-update and rollback.
 modules:
 - id: module-intro
   title: Introduction
@@ -38,7 +39,7 @@ modules:
     play and remove it with podman kube down.
   content:
   - type: reading
-    title: Toward Kubernetes And Services
+    title: Kubernetes YAML
     path: sections/section-010/00-introduction.md
   - type: reading
     title: Podman And Kubernetes YAML
@@ -81,25 +82,79 @@ modules:
     question_count: 7
     pass_score: 70
 - id: module-010-02
-  title: Quadlet And systemd
-  description: Run containers, pods and volumes as systemd user services with Quadlet, start them at boot
-    and keep them running without a login.
+  title: ConfigMaps, Secrets And Volumes In kube play
+  description: Pass settings with a ConfigMap, a password with a Secret and lasting data with a PersistentVolumeClaim
+    to podman kube play, and roll out a change with --replace.
   content:
   - type: reading
-    title: Quadlet And systemd
+    title: ConfigMaps, Secrets And Volumes In kube play
     path: sections/section-010/module-20/course-000.md
   - type: reading
-    title: Quadlet Container Units
-    path: sections/section-010/module-20/course-010-quadlet-container-units.md
+    title: Settings From A ConfigMap
+    path: sections/section-010/module-20/course-010-settings-from-a-configmap.md
   - type: reading
-    title: Start At Boot
-    path: sections/section-010/module-20/course-020-start-at-boot.md
+    title: Secrets And Lasting Data
+    path: sections/section-010/module-20/course-020-secrets-and-lasting-data.md
   - type: reading
-    title: Run A Web Server As A User Service That Survives A Reboot — Task
+    title: Change And Replace
+    path: sections/section-010/module-20/course-030-change-and-replace.md
+  - type: reading
+    title: Add A Secret And Roll Out A ConfigMap Change With kube play — Task
     path: sections/section-010/module-20/labs/lab-01/question.md
   - type: lab
-    title: Run A Web Server As A User Service That Survives A Reboot
+    title: Add A Secret And Roll Out A ConfigMap Change With kube play
     path: sections/section-010/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 20m
+    topic: podman-kube
+    task_kind: build
+    learning_goals:
+    - Add a Secret to a Kubernetes YAML file and roll out a ConfigMap change with podman kube play --replace
+      without losing the data in a named volume.
+    tags:
+    - podman
+    - podman-kube
+    resources:
+    - name: podman-kube-play(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-kube-play.1.html
+    - name: podman-kube-down(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-kube-down.1.html
+    - name: podman-secret(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-secret.1.html
+  - type: reading
+    title: Add A Secret And Roll Out A ConfigMap Change With kube play — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: ConfigMaps, Secrets And Volumes In kube play Knowledge Check
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 8
+    pass_score: 70
+- id: module-020-01
+  title: Quadlet And systemd
+  description: Run containers, pods and volumes as systemd user services with Quadlet, start them at boot,
+    keep them running without a login and know when a service must run as root.
+  content:
+  - type: reading
+    title: Services With Quadlet
+    path: sections/section-020/00-introduction.md
+  - type: reading
+    title: Quadlet And systemd
+    path: sections/section-020/module-10/course-000.md
+  - type: reading
+    title: Quadlet Container Units
+    path: sections/section-020/module-10/course-010-quadlet-container-units.md
+  - type: reading
+    title: Start At Boot
+    path: sections/section-020/module-10/course-020-start-at-boot.md
+  - type: reading
+    title: Run A Web Server As A User Service That Survives A Reboot — Task
+    path: sections/section-020/module-10/labs/lab-01/question.md
+  - type: lab
+    title: Run A Web Server As A User Service That Survives A Reboot
+    path: sections/section-020/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 20m
     topic: podman-quadlet
@@ -116,35 +171,165 @@ modules:
       url: https://www.freedesktop.org/software/systemd/man/latest/loginctl.html
   - type: reading
     title: Run A Web Server As A User Service That Survives A Reboot — Solution
-    path: sections/section-010/module-20/labs/lab-01/solution.md
+    path: sections/section-020/module-10/labs/lab-01/solution.md
   - type: reading
     title: Pods And Volumes
-    path: sections/section-010/module-20/course-030-pods-and-volumes.md
+    path: sections/section-020/module-10/course-030-pods-and-volumes.md
+  - type: reading
+    title: Rootful System Services
+    path: sections/section-020/module-10/course-040-rootful-system-services.md
   - type: reading
     title: Summary
-    path: sections/section-010/module-20/course-100-summary.md
+    path: sections/section-020/module-10/course-100-summary.md
   - type: quiz
     title: Quadlet And systemd Knowledge Check
-    path: sections/section-010/module-20/quiz.yaml
-    question_count: 8
+    path: sections/section-020/module-10/quiz.yaml
+    question_count: 9
     pass_score: 70
-- id: module-010-03
+- id: module-020-02
+  title: More Quadlet Unit Types
+  description: Run networks, volumes, pulled and built images and Kubernetes YAML as Quadlet user services,
+    and connect them to containers in the right start order.
+  content:
+  - type: reading
+    title: More Quadlet Unit Types
+    path: sections/section-020/module-20/course-000.md
+  - type: reading
+    title: Network And Volume Units
+    path: sections/section-020/module-20/course-010-network-and-volume-units.md
+  - type: reading
+    title: Image And Build Units
+    path: sections/section-020/module-20/course-020-image-and-build-units.md
+  - type: reading
+    title: Build And Run A Web Server With Quadlet Network, Volume And Build Units — Task
+    path: sections/section-020/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Build And Run A Web Server With Quadlet Network, Volume And Build Units
+    path: sections/section-020/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 20m
+    topic: podman-quadlet
+    task_kind: build
+    learning_goals:
+    - Write .network, .volume and .build Quadlet files and connect a .container file to them with Network=, Volume= and Image=.
+    tags:
+    - podman
+    - podman-quadlet
+    resources:
+    - name: podman-systemd.unit(5)
+      url: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+    - name: podman-network.unit(5)
+      url: https://docs.podman.io/en/latest/markdown/podman-network.unit.5.html
+    - name: podman-volume.unit(5)
+      url: https://docs.podman.io/en/latest/markdown/podman-volume.unit.5.html
+    - name: podman-build.unit(5)
+      url: https://docs.podman.io/en/latest/markdown/podman-build.unit.5.html
+  - type: reading
+    title: Build And Run A Web Server With Quadlet Network, Volume And Build Units — Solution
+    path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Kube Units
+    path: sections/section-020/module-20/course-030-kube-units.md
+  - type: reading
+    title: Run A Kubernetes Pod As A User Service With A Kube Unit — Task
+    path: sections/section-020/module-20/labs/lab-02/question.md
+  - type: lab
+    title: Run A Kubernetes Pod As A User Service With A Kube Unit
+    path: sections/section-020/module-20/labs/lab-02
+    difficulty: beginner
+    estimated_duration: 15m
+    topic: podman-quadlet
+    task_kind: build
+    learning_goals:
+    - Write a .kube Quadlet file with Yaml=, PublishPort=, AutoUpdate= and WantedBy=default.target and start the pod as a user service.
+    tags:
+    - podman
+    - podman-quadlet
+    resources:
+    - name: podman-kube.unit(5)
+      url: https://docs.podman.io/en/latest/markdown/podman-kube.unit.5.html
+    - name: podman-kube-play(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-kube-play.1.html
+    - name: podman-auto-update(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-auto-update.1.html
+  - type: reading
+    title: Run A Kubernetes Pod As A User Service With A Kube Unit — Solution
+    path: sections/section-020/module-20/labs/lab-02/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-20/course-100-summary.md
+  - type: quiz
+    title: More Quadlet Unit Types Knowledge Check
+    path: sections/section-020/module-20/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-020-03
+  title: Debug Quadlet
+  description: Find why the Quadlet generator rejected a file or why a Quadlet service does not start, with the
+    generator dry run, systemd-analyze, systemctl status and journalctl.
+  content:
+  - type: reading
+    title: Debug Quadlet
+    path: sections/section-020/module-30/course-000.md
+  - type: reading
+    title: Find Generator Errors
+    path: sections/section-020/module-30/course-010-find-generator-errors.md
+  - type: reading
+    title: Read Service Failures
+    path: sections/section-020/module-30/course-020-read-service-failures.md
+  - type: reading
+    title: Fix A Quadlet Web Server That Does Not Start — Task
+    path: sections/section-020/module-30/labs/lab-01/question.md
+  - type: lab
+    title: Fix A Quadlet Web Server That Does Not Start
+    path: sections/section-020/module-30/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 20m
+    topic: podman-quadlet
+    task_kind: troubleshooting
+    learning_goals:
+    - Find and fix generator errors in a Quadlet file, free a port held by another container and start the user service.
+    tags:
+    - podman
+    - podman-quadlet
+    resources:
+    - name: podman-systemd.unit(5)
+      url: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+    - name: systemd-analyze(1)
+      url: https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html
+    - name: journalctl(1)
+      url: https://www.freedesktop.org/software/systemd/man/latest/journalctl.html
+  - type: reading
+    title: Fix A Quadlet Web Server That Does Not Start — Solution
+    path: sections/section-020/module-30/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-020/module-30/course-100-summary.md
+  - type: quiz
+    title: Debug Quadlet Knowledge Check
+    path: sections/section-020/module-30/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-030-01
   title: Health Checks And Auto-Update
   description: Restart a container when its health check fails and update Quadlet services to a new image
     with podman auto-update.
   content:
   - type: reading
+    title: Health And Updates
+    path: sections/section-030/00-introduction.md
+  - type: reading
     title: Health Checks And Auto-Update
-    path: sections/section-010/module-30/course-000.md
+    path: sections/section-030/module-10/course-000.md
   - type: reading
     title: Health Checks
-    path: sections/section-010/module-30/course-010-health-checks.md
+    path: sections/section-030/module-10/course-010-health-checks.md
   - type: reading
     title: Restart A Web Server When Its Health Check Fails — Task
-    path: sections/section-010/module-30/labs/lab-01/question.md
+    path: sections/section-030/module-10/labs/lab-01/question.md
   - type: lab
     title: Restart A Web Server When Its Health Check Fails
-    path: sections/section-010/module-30/labs/lab-01
+    path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
     estimated_duration: 15m
     topic: podman-healthcheck
@@ -161,20 +346,88 @@ modules:
       url: https://docs.podman.io/en/latest/markdown/podman-healthcheck-run.1.html
   - type: reading
     title: Restart A Web Server When Its Health Check Fails — Solution
-    path: sections/section-010/module-30/labs/lab-01/solution.md
+    path: sections/section-030/module-10/labs/lab-01/solution.md
   - type: reading
     title: Automatic Updates
-    path: sections/section-010/module-30/course-020-automatic-updates.md
+    path: sections/section-030/module-10/course-020-automatic-updates.md
   - type: reading
     title: Summary
-    path: sections/section-010/module-30/course-100-summary.md
+    path: sections/section-030/module-10/course-100-summary.md
   - type: quiz
     title: Health Checks And Auto-Update Knowledge Check
-    path: sections/section-010/module-30/quiz.yaml
+    path: sections/section-030/module-10/quiz.yaml
     question_count: 8
+    pass_score: 70
+- id: module-030-02
+  title: Auto-Update Rollback And Health Actions
+  description: Let systemd restart an unhealthy Quadlet service, wait for a healthy container with Notify=healthy,
+    and roll back a failed podman auto-update.
+  content:
+  - type: reading
+    title: Auto-Update Rollback And Health Actions
+    path: sections/section-030/module-20/course-000.md
+  - type: reading
+    title: Health Actions In A systemd Service
+    path: sections/section-030/module-20/course-010-health-actions-in-systemd.md
+  - type: reading
+    title: Roll Back A Failed Update
+    path: sections/section-030/module-20/course-020-roll-back-a-failed-update.md
+  - type: reading
+    title: Roll Back A Broken Auto-Update Of A Quadlet Service — Task
+    path: sections/section-030/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Roll Back A Broken Auto-Update Of A Quadlet Service
+    path: sections/section-030/module-20/labs/lab-01
+    difficulty: beginner
+    estimated_duration: 20m
+    topic: podman-auto-update
+    task_kind: build
+    learning_goals:
+    - Run a Quadlet service with a health action and Notify=healthy, push a broken release and let podman
+      auto-update roll the service back to the previous image.
+    tags:
+    - podman
+    - podman-auto-update
+    - quadlet
+    resources:
+    - name: podman-auto-update(1)
+      url: https://docs.podman.io/en/v6.1.3/markdown/podman-auto-update.1.html
+    - name: podman-systemd.unit(5)
+      url: https://docs.podman.io/en/v6.1.3/markdown/podman-systemd.unit.5.html
+  - type: reading
+    title: Roll Back A Broken Auto-Update Of A Quadlet Service — Solution
+    path: sections/section-030/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-20/course-100-summary.md
+  - type: quiz
+    title: Auto-Update Rollback And Health Actions Knowledge Check
+    path: sections/section-030/module-20/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-030-03
+  title: 'Next Step: Kind On Podman'
+  description: Run a local Kubernetes cluster with kind on Podman and load Podman images into it.
+  content:
+  - type: reading
+    title: 'Next Step: Kind On Podman'
+    path: sections/section-030/module-30/course-000.md
+  - type: reading
+    title: Kind On Podman
+    path: sections/section-030/module-30/course-010-kind-on-podman.md
+  - type: reading
+    title: Load Podman Images Into Kind
+    path: sections/section-030/module-30/course-020-load-podman-images-into-kind.md
+  - type: reading
+    title: Summary
+    path: sections/section-030/module-30/course-100-summary.md
+  - type: quiz
+    title: 'Next Step: Kind On Podman Knowledge Check'
+    path: sections/section-030/module-30/quiz.yaml
+    question_count: 5
     pass_score: 70
   - type: quiz
     title: Final Domain Quiz
     path: sections/final-domain-quiz.yaml
-    question_count: 16
+    question_count: 22
     pass_score: 70

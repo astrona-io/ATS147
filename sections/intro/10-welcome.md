@@ -14,11 +14,12 @@ Podman Fundamentals is an Astrona course, not a certification exam. It gives you
 
 When you finish this part of the course, Toward Kubernetes And Services, you will be able to:
 
-- Export running containers as Kubernetes YAML with `podman kube generate`, and run and remove them again with `podman kube play` and `podman kube down`.
-- Run a container as a systemd user service with a Quadlet unit file that starts again after a reboot.
-- Add a health check to a container, restart it when the check fails and keep it current with `podman auto-update`.
+- Export running containers as Kubernetes YAML with `podman kube generate`, run and remove them again with `podman kube play` and `podman kube down`, and give them settings, secrets and storage.
+- Run containers, networks, volumes, image builds and Kubernetes YAML as systemd services with Quadlet unit files, for your own user or for the whole machine, and find out why a unit does not start.
+- Add a health check to a container, act when the check fails, keep the container current with `podman auto-update` and roll back an update that breaks it.
+- Explain how kind runs a Kubernetes cluster on Podman, as the next step toward Kubernetes.
 
-The modules of the course follow these goals, in the same order.
+The sections of the course follow these goals, in the same order.
 
 ## Words you will see
 
@@ -30,7 +31,7 @@ A few words come back on almost every page. The course uses the real Podman term
 - **Rootless:** running containers as a normal user, without administrator (root) rights.
 - **Daemon:** a program that runs all the time in the background and does work for other programs. Docker uses one; Podman does not.
 
-Each module defines the other terms it needs, such as volume, pod or Quadlet, when they first appear. The most important words in this part are container, pod, Kubernetes YAML, Quadlet and systemd unit.
+Each module defines the other terms it needs, such as volume, pod or Quadlet, when they first appear. The most important words in this part are container, pod, Kubernetes YAML, Quadlet, systemd unit and health check.
 
 ## The example application
 
@@ -40,7 +41,7 @@ The names have no technical meaning. They are just easy to tell apart in a comma
 
 ## How the course is laid out
 
-The course has several modules, and each module covers one topic. A module has a landing page, one or more parts and a summary page. The landing page lists the goals and the order of the parts. The parts do the real teaching, one idea per part. A graded lab comes right after the part it practises. The summary page closes the module and repeats the key ideas. A short quiz follows each module, and a final quiz closes the course.
+The course is split into sections, and each section groups modules about one larger topic. Each module covers one topic. A module has a landing page, one or more parts and a summary page. The landing page lists the goals and the order of the parts. The parts do the real teaching, one idea per part. A graded lab comes right after the part it practises. The summary page closes the module and repeats the key ideas. A short quiz follows each module, and a final quiz closes the course.
 
 Most modules come with a playground. A playground is a private, ungraded practice machine: a Fedora Linux virtual machine that runs on your computer with QEMU, an emulator that runs a complete operating system. You log in as the normal user `student` and use Podman without root, the same way you would on your own Linux machine. Labs run in their own separate virtual machine, so you can try anything in the playground without any risk to your lab score.
 
