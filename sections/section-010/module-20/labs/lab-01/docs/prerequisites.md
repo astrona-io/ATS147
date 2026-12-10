@@ -1,7 +1,7 @@
 ---
 learning_objectives:
-- Run a container as a Quadlet user service that starts at boot
+- Add a Secret to a Kubernetes YAML file and roll out a ConfigMap change with podman kube play --replace
 ---
 # Prerequisites
 
-You work in the terminal of the lab virtual machine as `student`. You need to know how to create a text file with an editor such as `nano` or `vi`, how to run `systemctl --user` commands, and how `curl` fetches a web page. No container tool is needed on your own computer.
+You work in the terminal of the lab virtual machine as `student`. You need to know how to edit a text file, how `podman kube play` creates a pod from a Kubernetes YAML file, and what a ConfigMap, a Secret and a PersistentVolumeClaim are. No container tool is needed on your own computer.

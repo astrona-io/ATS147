@@ -1,88 +1,155 @@
 ---
 title: Terminal walkthrough
 order: 10
-summary: Write a Quadlet file with WantedBy=default.target, turn on linger, reload systemd and start the user service.
+summary: Add the Secret bridge-147-secret to bridge-147.yaml, change the ConfigMap page and roll out both changes with podman kube play --replace.
 ---
-# Run A Web Server As A User Service That Survives A Reboot — Solution
+# Add A Secret And Roll Out A ConfigMap Change With kube play — Solution
 
-You solve this lab with one Quadlet file and a few `systemctl --user` commands. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
+You solve this lab by editing one file and playing it again twice. Keep `astrona submit --watch` running in a second terminal: it grades the lab again and again while you work and records nothing. Each check below turns green as you finish its task.
 
 ## Step 1: look at the starting state
 
-Check linger and the Quadlet folder:
+Look at the file, the pod and the volume:
 
 ```sh
-loginctl show-user student -p Linger
-ls ~/.config/containers/systemd
+cat ~/kube-147/bridge-147.yaml
+podman ps --pod --format '{{.Names}} {{.PodName}} {{.Status}}'
+podman volume ls
+podman secret ls
+curl -s http://localhost:8147/
 ```
 
-The first command prints `Linger=no`. The second prints `ls: cannot access '/home/student/.config/containers/systemd': No such file or directory`. Every check fails at this point. Create the folder:
+The file holds a ConfigMap, a PersistentVolumeClaim and the pod. The container is called `bridge-147-web`, and the page is `<h1>bridge-147 v1</h1>`. `podman secret ls` prints only its header line, because no secret exists yet. Every check fails at this point.
+
+## Step 2: add the Secret and the variable (check `secret-env`)
+
+Values under `data` in a Secret are base64. Encode the password, with `printf` so that no newline becomes part of it:
 
 ```sh
-mkdir -p ~/.config/containers/systemd
+printf 'cargo-147-pass' | base64
 ```
 
-## Step 2: write the Quadlet file (check `unit-file`)
-
-Save this as `~/.config/containers/systemd/beacon-147.container`:
-
-```ini
-[Unit]
-Description=beacon-147 web server
-
-[Container]
-ContainerName=beacon-147
-Image=docker.io/library/nginx:1.30.8-alpine
-PublishPort=8147:80
-
-[Install]
-WantedBy=default.target
+```text
+Y2FyZ28tMTQ3LXBhc3M=
 ```
 
-The check `unit-file` passes.
+Add a Secret object between the ConfigMap and the PersistentVolumeClaim, and an `env` entry with `secretKeyRef` to the container `web`. Save this as `~/kube-147/bridge-147.yaml`:
 
-## Step 3: start at boot (check `starts-at-boot`)
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bridge-147-config
+data:
+  index.html: |
+    <h1>bridge-147 v1</h1>
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: bridge-147-secret
+data:
+  password: Y2FyZ28tMTQ3LXBhc3M=
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bridge-147-data
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bridge-147
+spec:
+  containers:
+  - name: web
+    image: docker.io/library/nginx:1.30.8-alpine
+    ports:
+    - containerPort: 80
+      hostPort: 8147
+    env:
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: bridge-147-secret
+          key: password
+    volumeMounts:
+    - name: site
+      mountPath: /usr/share/nginx/html
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: site
+    configMap:
+      name: bridge-147-config
+  - name: data
+    persistentVolumeClaim:
+      claimName: bridge-147-data
+```
 
-Turn on linger, so systemd starts your user instance at boot without a login. This one command needs root:
+The pod still runs with the old settings, so replace it from the file:
 
 ```sh
-sudo loginctl enable-linger student
+podman kube play --replace ~/kube-147/bridge-147.yaml
 ```
 
-Then let the Quadlet generator read your file:
+Podman stops and removes the old pod, creates the Podman secret `bridge-147-secret` and a new pod, and reuses the volume `bridge-147-data`. Then check the result:
 
 ```sh
-systemctl --user daemon-reload
+podman secret ls
+podman exec bridge-147-web printenv DB_PASSWORD
+```
+
+The secret `bridge-147-secret` is listed with the driver `file`, and the second command prints `cargo-147-pass`. The check `secret-env` passes.
+
+## Step 3: change the page (check `page-v2`)
+
+Open `~/kube-147/bridge-147.yaml` and change the page in the ConfigMap from `v1` to `v2`. Leave everything else as it is. The ConfigMap at the top of the file then reads:
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bridge-147-config
+data:
+  index.html: |
+    <h1>bridge-147 v2</h1>
+```
+
+Replace the pod again, so that Podman writes the changed ConfigMap into the pod:
+
+```sh
+podman kube play --replace ~/kube-147/bridge-147.yaml
 ```
 
 Then check the result:
 
 ```sh
-loginctl show-user student -p Linger
-systemctl --user is-enabled beacon-147.service
+curl -s http://localhost:8147/
 ```
 
 ```text
-Linger=yes
-generated
+<h1>bridge-147 v2</h1>
 ```
 
-The generator made `beacon-147.service` and linked it to `default.target` because of `WantedBy=default.target`. The check `starts-at-boot` passes.
+The check `page-v2` passes.
 
-## Step 4: start the service (check `service-running`)
+## Step 4: check the data (check `data-kept`)
+
+The pod is new, but the volume `bridge-147-data` is the same one. Read the file that was in it at the start:
 
 ```sh
-systemctl --user start beacon-147.service
-systemctl --user is-active beacon-147.service
-curl -s http://localhost:8147/ | grep title
+podman pod ps --format '{{.Name}} {{.Status}}'
+podman exec bridge-147-web cat /data/token.txt
 ```
 
-```text
-active
-<title>Welcome to nginx!</title>
-```
-
-The check `service-running` passes.
+The pod `bridge-147` runs, and `token.txt` still holds the same token as before you began. Neither `--replace` nor the new Secret touched the named volume. The check `data-kept` passes.
 
 ## Step 5: submit
 

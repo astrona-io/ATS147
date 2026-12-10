@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" aria-labelledby="title desc">
+  <title id="title">A kube unit runs Kubernetes YAML as a service</title>
+  <desc id="desc">The file beacon.kube names beacon.yaml with Yaml=, relative to the folder of the unit file. The generator turns it into beacon.service, which runs podman kube play --replace --service-container=true with the publish and auto-update options, and podman kube down when it stops. podman kube play creates the pod beacon with its infra container and the container beacon-web, plus a service container that systemd watches.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .blue { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="ask" x="40" y="36" width="250" height="48" rx="8"/><text x="165" y="65" text-anchor="middle" class="code strong">beacon.kube</text>
+  <rect class="ask" x="570" y="36" width="250" height="48" rx="8"/><text x="695" y="65" text-anchor="middle" class="code strong">beacon.yaml</text>
+  <path class="line" d="M290 60 H568" marker-end="url(#arrow)"/><text x="430" y="52" text-anchor="middle" class="code">Yaml=beacon.yaml</text>
+  <path class="line" d="M165 84 V125" marker-end="url(#arrow)"/>
+  <rect class="blue" x="40" y="130" width="780" height="70" rx="8"/><text x="430" y="156" text-anchor="middle" class="code strong">beacon.service</text><text x="430" y="180" text-anchor="middle" class="code" style="font-size:12px">start: podman kube play --replace --service-container=true ...   stop: podman kube down</text>
+  <path class="line" d="M300 200 V235" marker-end="url(#arrow)"/>
+  <path class="line" d="M640 200 V235" marker-end="url(#arrow)"/>
+  <rect class="ok" x="150" y="240" width="300" height="70" rx="8"/><text x="300" y="266" text-anchor="middle" class="strong">pod beacon</text><text x="300" y="288" text-anchor="middle" class="code">infra container and beacon-web</text>
+  <rect class="box" x="490" y="240" width="300" height="70" rx="8"/><text x="640" y="266" text-anchor="middle" class="strong">service container</text><text x="640" y="288" text-anchor="middle" class="small">systemd watches it as the main process</text>
+</svg>

@@ -45,18 +45,18 @@ testing:
     source: vm/wait-solved.sh
 validation:
   scripts:
-  - name: unit-file
-    description: ~/.config/containers/systemd/beacon-147.container runs nginx as beacon-147 on port 8147
+  - name: secret-env
+    description: bridge-147.yaml defines the Secret bridge-147-secret, and bridge-147-web gets DB_PASSWORD from it
     type: file
-    source: vm/validate-unit-file.sh
+    source: vm/validate-secret-env.sh
     points: 3
-  - name: starts-at-boot
-    description: beacon-147.service starts with default.target and student's services run without a login
+  - name: page-v2
+    description: The ConfigMap bridge-147-config holds the v2 page, and port 8147 serves it
     type: file
-    source: vm/validate-starts-at-boot.sh
+    source: vm/validate-page-v2.sh
     points: 3
-  - name: service-running
-    description: The user service beacon-147.service is active and serves on port 8147
+  - name: data-kept
+    description: A new pod bridge-147 runs from the file, and the volume bridge-147-data still holds token.txt
     type: file
-    source: vm/validate-service-running.sh
+    source: vm/validate-data-kept.sh
     points: 4

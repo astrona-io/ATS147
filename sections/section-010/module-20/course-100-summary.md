@@ -1,17 +1,15 @@
 # Summary
 
-Quadlet runs containers as systemd services. You write a short unit file in `~/.config/containers/systemd/` for your own user, and the Quadlet generator turns it into a full service unit every time systemd reloads with `systemctl --user daemon-reload`. A `.container` file has a `[Container]` section with keys such as `ContainerName`, `Image` and `PublishPort`, and `beacon.container` becomes `beacon.service`. The generated unit runs `podman run --replace --rm --sdnotify=conmon`, so every start creates a fresh container and conmon tells systemd when it is up.
+A Kubernetes YAML file can describe more than pods. A ConfigMap holds settings as key and value pairs. A pod reads them as environment variables with `configMapKeyRef` or `envFrom`, or as files through a `configMap` volume, where `items` picks the keys to write. Podman has no ConfigMap object: `podman kube play` sets the variables on the container and writes the files into a volume named after the ConfigMap. A ConfigMap can also live in its own file, given with `--configmap`; without it, `podman kube play` stops with `configmap <name> not found`.
 
-`podman quadlet list`, `print`, `install` and `rm` manage the files. `podman generate systemd` is deprecated; Quadlet replaces it with files that are short, readable and rebuilt on every reload.
+A Secret holds sensitive values, written in base64 under `data` or as plain text under `stringData`. Base64 is an encoding, not encryption. `podman kube play` stores the Secret as a Podman secret with the same name and the driver `file`, and decodes the values for the container. A value used through `secretKeyRef` shows in plain text in `podman inspect`, while a value mounted through a `secret` volume appears only as a file inside the container, so the file is the safer way.
 
-A service starts at boot when its file has `[Install]` with `WantedBy=default.target`. The generator creates the link to the target itself, so `systemctl --user enable` fails and `systemctl --user is-enabled` answers `generated`. Your user instance runs at boot and without a login only when linger is on: `sudo loginctl enable-linger student`, checked with `loginctl show-user student -p Linger`. A check of linger, the unit file, `is-enabled` and `is-active` proves a service comes back after a reboot without rebooting.
-
-A `.volume` file creates a named volume called `systemd-<name>`, and a `.pod` file creates a pod; `PodName=` and `VolumeName=` set other names. A container joins them with `Pod=<name>.pod` and `Volume=<name>.volume:<path>`, and systemd starts the volume and the pod services before the container.
+A PersistentVolumeClaim becomes a Podman named volume with the same name, and the data in it outlives every pod that uses it. To roll out a change, edit the file and run `podman kube play --replace`: Podman removes the old pod and its secret, keeps the volumes, and creates a new pod from the file. A plain `podman kube play` refuses to run while the pod exists. `podman kube down` removes the pods and secrets but keeps the volumes, including the one with the Secret files, unless you add `--force` or remove the volumes yourself.
 
 Key facts to remember:
 
-- Run `systemctl --user daemon-reload` after every change to a Quadlet file.
-- `.pod` becomes `<name>-pod.service`; `.volume` becomes `<name>-volume.service`.
-- Linger keeps user services running without a login.
+- ConfigMap: settings as variables or files; Secret: a Podman secret with driver `file`; PersistentVolumeClaim: a named volume.
+- Quote numbers in a ConfigMap, and use `printf`, not `echo`, before `base64`.
+- `--replace` and `podman kube down` keep named volumes.
 
 <!-- astrona:playground:destroy -->

@@ -1,168 +1,168 @@
-# Knowledge check for module 20. Contract: scripts/ci/question-bank.schema.json.
+# Knowledge check for section 010, module 20. Contract: scripts/ci/question-bank.schema.json.
 # Keep question ids stable once published.
 schema_version: 1
 kind: question_bank
-id: ats147-010-02
+id: ats147-010-04
 course_id: ATS147
 status: alpha
 provenance: Original practice material written for this course; not official exam questions.
 scope:
   type: module
   id: section-010/module-20
-  title: Quadlet And systemd
+  title: ConfigMaps, Secrets And Volumes In kube play
 placement:
   position: after
   reading: sections/section-010/module-20/course-100-summary.md
 questions:
-- id: ats147-010-02-q01
+- id: ats147-010-04-q01
   type: single_choice
   difficulty: beginner
-  learning_objective: Write a Quadlet container unit.
+  learning_objective: Pass ConfigMap values to a container.
   source_readings:
-  - sections/section-010/module-20/course-010-quadlet-container-units.md
-  prompt: Where does Quadlet look for the .container files of the user student?
+  - sections/section-010/module-20/course-010-settings-from-a-configmap.md
+  prompt: A pod must set the environment variable MODE from the key MODE of the ConfigMap bridge-config. Which field does that?
   options:
   - id: a
-    text: ~/.config/containers/systemd/
-    explanation: Correct.
+    text: valueFrom with configMapKeyRef, name bridge-config and key MODE
+    explanation: Correct. configMapKeyRef reads one key of a ConfigMap into one variable.
   - id: b
-    text: /etc/systemd/system/
-    explanation: That folder holds system units, not user Quadlet files.
+    text: secretKeyRef with name bridge-config
+    explanation: secretKeyRef reads a Secret, not a ConfigMap.
   - id: c
-    text: ~/.local/share/containers/storage/
-    explanation: That is the container store.
+    text: persistentVolumeClaim with claimName bridge-config
+    explanation: A PersistentVolumeClaim describes storage, not settings.
   correct_option: a
-  explanation: For a rootless user, Quadlet reads ~/.config/containers/systemd/ among other user folders.
-- id: ats147-010-02-q02
+  explanation: env entries with valueFrom.configMapKeyRef copy one ConfigMap key into one environment variable.
+- id: ats147-010-04-q02
   type: single_choice
   difficulty: beginner
-  learning_objective: Write a Quadlet container unit.
+  learning_objective: Give kube play a ConfigMap from a separate file.
   source_readings:
-  - sections/section-010/module-20/course-010-quadlet-container-units.md
-  prompt: You saved beacon.container. Which command makes systemd create beacon.service from it?
+  - sections/section-010/module-20/course-010-settings-from-a-configmap.md
+  prompt: 'podman kube play probe.yaml fails with "Error: configmap probe-settings not found". The ConfigMap is in probe-settings.yaml. Which command works?'
   options:
   - id: a
-    text: systemctl --user enable beacon.container
-    explanation: systemctl does not read .container files.
+    text: podman kube play probe.yaml probe-settings.yaml
+    explanation: kube play takes one YAML file as its argument.
   - id: b
-    text: systemctl --user daemon-reload
-    explanation: Correct. The reload runs the Quadlet generator.
+    text: podman kube play --configmap probe-settings.yaml probe.yaml
+    explanation: Correct.
   - id: c
-    text: podman generate systemd beacon
-    explanation: That command is deprecated and reads a container, not a file.
+    text: podman secret create probe-settings probe-settings.yaml
+    explanation: That creates a Podman secret, not a ConfigMap.
   correct_option: b
-  explanation: The Quadlet generator runs on every daemon-reload and writes the service unit.
-- id: ats147-010-02-q03
+  explanation: --configmap gives kube play extra files that contain only ConfigMaps.
+- id: ats147-010-04-q03
   type: single_choice
   difficulty: intermediate
-  learning_objective: Write a Quadlet container unit.
+  learning_objective: Explain where Podman keeps ConfigMap files.
   source_readings:
-  - sections/section-010/module-20/course-010-quadlet-container-units.md
-  prompt: A .container file has no ContainerName= key. What is the container of beacon.service called?
+  - sections/section-010/module-20/course-010-settings-from-a-configmap.md
+  prompt: The pod bridge mounts the ConfigMap bridge-config as a configMap volume. What does podman volume ls show after podman kube play?
   options:
   - id: a
-    text: beacon
-    explanation: Only ContainerName=beacon gives this name.
+    text: No volume, because ConfigMaps exist only in memory.
+    explanation: Podman writes the ConfigMap files into a volume.
   - id: b
-    text: A random name such as happy_turing
-    explanation: Quadlet always sets a name.
+    text: A volume named bridge-config that holds the files.
+    explanation: Correct.
   - id: c
-    text: systemd-beacon
+    text: A Podman secret named bridge-config.
+    explanation: Only a Secret object becomes a Podman secret.
+  correct_option: b
+  explanation: Podman has no ConfigMap object; it writes the selected keys as files into a volume named after the ConfigMap.
+- id: ats147-010-04-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Write a Secret value.
+  source_readings:
+  - sections/section-010/module-20/course-020-secrets-and-lasting-data.md
+  prompt: You write the password under data in a Secret. Which command gives the right value for the password cargo-pass?
+  options:
+  - id: a
+    text: printf 'cargo-pass' | base64
+    explanation: Correct. printf adds no newline, so the value is exactly cargo-pass.
+  - id: b
+    text: echo 'cargo-pass' | base64
+    explanation: echo adds a newline, which becomes part of the password.
+  - id: c
+    text: podman secret inspect cargo-pass
+    explanation: That inspects an existing Podman secret; it does not encode text.
+  correct_option: a
+  explanation: Values under data are base64. Use printf so no newline is encoded.
+- id: ats147-010-04-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Choose the safer way to use a Secret.
+  source_readings:
+  - sections/section-010/module-20/course-020-secrets-and-lasting-data.md
+  prompt: Why is a Secret mounted as a file safer than a Secret used through secretKeyRef?
+  options:
+  - id: a
+    text: The file is encrypted inside the container.
+    explanation: The file holds the decoded value in plain text.
+  - id: b
+    text: An environment variable shows in plain text in podman inspect; the file does not.
+    explanation: Correct.
+  - id: c
+    text: secretKeyRef does not work with podman kube play.
+    explanation: secretKeyRef works; it just exposes the value in the container configuration.
+  correct_option: b
+  explanation: Environment variables are part of the container configuration that podman inspect prints.
+- id: ats147-010-04-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Keep data in a PersistentVolumeClaim.
+  source_readings:
+  - sections/section-010/module-20/course-020-secrets-and-lasting-data.md
+  prompt: What does podman kube play create from a PersistentVolumeClaim named bridge-data?
+  options:
+  - id: a
+    text: A named volume bridge-data.
+    explanation: Correct.
+  - id: b
+    text: A folder bridge-data in your home directory.
+    explanation: Podman creates a volume in its own storage, not a folder you choose.
+  - id: c
+    text: An anonymous volume that is removed with the pod.
+    explanation: The claim name becomes the name of a lasting named volume.
+  correct_option: a
+  explanation: Podman uses the claimName as the name of a Podman named volume.
+- id: ats147-010-04-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Roll out a ConfigMap change with --replace.
+  source_readings:
+  - sections/section-010/module-20/course-030-change-and-replace.md
+  prompt: You changed the page in the ConfigMap of bridge.yaml while the pod bridge runs. Which command rolls out the change and keeps the data in bridge-data?
+  options:
+  - id: a
+    text: podman kube play bridge.yaml
+    explanation: This fails because the pod bridge already exists.
+  - id: b
+    text: podman kube play --replace bridge.yaml
+    explanation: Correct. It recreates the pod and keeps the named volumes.
+  - id: c
+    text: podman kube down --force bridge.yaml, then podman kube play bridge.yaml
+    explanation: --force also removes the volumes, so the data is lost.
+  correct_option: b
+  explanation: --replace removes and recreates the pod; named volumes survive.
+- id: ats147-010-04-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain what kube down keeps.
+  source_readings:
+  - sections/section-010/module-20/course-030-change-and-replace.md
+  prompt: After podman kube down bridge.yaml, which objects are left?
+  options:
+  - id: a
+    text: The pod, but stopped.
+    explanation: kube down removes the pod.
+  - id: b
+    text: The Podman secret bridge-secret.
+    explanation: kube down removes the secrets the file created.
+  - id: c
+    text: The volumes bridge-config, bridge-data and bridge-secret.
     explanation: Correct.
   correct_option: c
-  explanation: Quadlet names the container systemd-%N unless ContainerName= sets another name.
-- id: ats147-010-02-q04
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Explain why Quadlet replaces podman generate systemd.
-  source_readings:
-  - sections/section-010/module-20/course-010-quadlet-container-units.md
-  prompt: What is the status of podman generate systemd in Podman 6?
-  options:
-  - id: a
-    text: It is deprecated; Podman recommends Quadlet instead.
-    explanation: Correct.
-  - id: b
-    text: It is the recommended way to write units.
-    explanation: Its help text recommends Quadlet.
-  - id: c
-    text: It writes Quadlet files.
-    explanation: It writes full systemd units for one container or pod.
-  correct_option: a
-  explanation: Quadlet files are short and the generator rebuilds the unit on every reload.
-- id: ats147-010-02-q05
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Start a user service at boot.
-  source_readings:
-  - sections/section-010/module-20/course-020-start-at-boot.md
-  prompt: systemctl --user is-enabled beacon.service prints generated. What does this tell you?
-  options:
-  - id: a
-    text: The service failed to start.
-    explanation: is-enabled says nothing about whether it runs.
-  - id: b
-    text: systemd made the unit from a Quadlet file; it does not prove that a target wants it.
-    explanation: Correct.
-  - id: c
-    text: The service starts at boot for sure.
-    explanation: is-enabled says generated even without [Install].
-  correct_option: b
-  explanation: Check WantedBy=default.target and the dependencies of default.target to prove the boot link.
-- id: ats147-010-02-q06
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Start a user service at boot.
-  source_readings:
-  - sections/section-010/module-20/course-020-start-at-boot.md
-  prompt: Which line in a Quadlet file makes a user service start at boot?
-  options:
-  - id: a
-    text: WantedBy=multi-user.target in the [Container] section
-    explanation: multi-user.target belongs to the system instance, and [Install] is the right section.
-  - id: b
-    text: Restart=always in the [Service] section
-    explanation: Restart restarts a failed service; it does not start it at boot.
-  - id: c
-    text: WantedBy=default.target in the [Install] section
-    explanation: Correct.
-  correct_option: c
-  explanation: The generator links the service into default.target.wants from WantedBy=default.target.
-- id: ats147-010-02-q07
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Keep user services running without a login.
-  source_readings:
-  - sections/section-010/module-20/course-020-start-at-boot.md
-  prompt: Without a login, the services of student do not start after a reboot. What fixes this?
-  options:
-  - id: a
-    text: sudo loginctl enable-linger student
-    explanation: Correct.
-  - id: b
-    text: systemctl --user enable --now beacon.service
-    explanation: Quadlet units cannot be enabled, and this does not start the user instance at boot.
-  - id: c
-    text: podman machine start
-    explanation: podman machine runs a VM on macOS and Windows.
-  correct_option: a
-  explanation: Linger makes systemd start the user instance at boot and keep it without a login.
-- id: ats147-010-02-q08
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Group containers and storage with Quadlet.
-  source_readings:
-  - sections/section-010/module-20/course-030-pods-and-volumes.md
-  prompt: bridge.container must join the pod from starfleet.pod. Which line is right?
-  options:
-  - id: a
-    text: PodName=starfleet
-    explanation: PodName belongs in the .pod file.
-  - id: b
-    text: Pod=starfleet.pod
-    explanation: Correct. The value names the Quadlet file.
-  - id: c
-    text: Pod=starfleet
-    explanation: The value must name the .pod file.
-  correct_option: b
-  explanation: Quadlet resolves Pod=<file>.pod to the pod that file creates and orders the services.
+  explanation: Without --force, kube down keeps every volume, including the one with the Secret files.

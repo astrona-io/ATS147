@@ -1,30 +1,29 @@
-# Quadlet And systemd
+# ConfigMaps, Secrets And Volumes In kube play
 
-A container that you start with `podman run -d` keeps running only until the machine shuts down. Podman has no daemon that starts it again after a reboot. On Linux, the program that starts services at boot is systemd, so the clean way to keep a container running is to make it a systemd service. Quadlet is the part of Podman that does this: you describe the container in a small unit file, and systemd runs it like any other service.
+A pod file that only lists containers and images is not enough for a real application. The application also needs its settings, a password to reach its database and a place to keep data that must outlive the container. If you put those values straight into the pod, every change means editing the pod itself, and the password sits in plain text next to the image name.
 
-This module writes Quadlet files for a container, a pod and a volume, runs them as services of your own user, and makes them start at boot without a login.
+Kubernetes keeps these things in their own objects: a ConfigMap for settings, a Secret for passwords and a PersistentVolumeClaim for storage. `podman kube play` reads all three from the same YAML file as the pod and turns each one into something Podman already knows: environment variables, files, a Podman secret or a named volume. This module builds such a file step by step, changes a setting and rolls the change out with `podman kube play --replace` while the data stays.
 
 ## What you will learn
 
 After this module, you can:
 
-- write a `.container` file in `~/.config/containers/systemd/` and start it with `systemctl --user`;
-- explain what the Quadlet generator does on `systemctl --user daemon-reload`;
-- list, print, install and remove Quadlet files with `podman quadlet`;
-- start a service at boot with `[Install]` and `WantedBy=default.target`, and keep user services running with linger;
-- group containers with a `.pod` file and give them storage with a `.volume` file;
-- explain why Quadlet replaces the deprecated `podman generate systemd`.
+- define a ConfigMap and pass its values to a container as environment variables or as files;
+- give `podman kube play` a ConfigMap that lives in its own file with `--configmap`;
+- define a Secret and use it as an environment variable or as a file, and explain why the file is safer;
+- keep data in a PersistentVolumeClaim, which Podman creates as a named volume;
+- change a ConfigMap, roll it out with `podman kube play --replace` and explain which objects `podman kube down` keeps.
 
 ## How the module is laid out
 
-You start with **Quadlet Container Units**, where you turn a web server into a user service. **Start At Boot** then makes that service start when the machine boots, and a graded lab follows right after it. **Pods And Volumes** ends the module with the other Quadlet file types.
+You start with **Settings From A ConfigMap**, where the pod `bridge` reads its mode and its web page from a ConfigMap. **Secrets And Lasting Data** then adds a password and a volume to the same file. **Change And Replace** edits the ConfigMap, replaces the running pod and checks that the data is still there. A graded lab follows right after it.
 
 ## Before you start
 
-You should know how to run a container with `podman run`, publish a port with `-p` and read logs with `podman logs`. You should also know how to create and edit a text file in your home directory. You do not need to know how to write a systemd unit by hand.
+You should know how to run a pod from a Kubernetes YAML file with `podman kube play`, and remove it with `podman kube down`. A pod is a group of containers that share one network namespace. YAML is a text format of keys and values; a line with only `---` separates two objects in one YAML file. You do not need Kubernetes, and you do not need a cluster.
 
 ## Your playground
 
-Your playground is a Fedora Linux 45 virtual machine with SELinux turned on and Podman 6.1.3 installed. You are logged in as `student`, a normal user with a running systemd user session. The image `docker.io/library/nginx:1.30.8-alpine` is already stored for `student`. Start your playground now and keep it running while you read:
+Your playground is a Fedora Linux 45 virtual machine with SELinux turned on and Podman 6.1.3 installed. You are logged in as `student`, a normal user. The images `docker.io/library/nginx:1.30.8-alpine` and `docker.io/library/busybox:1.37.0` are already stored for `student`. Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

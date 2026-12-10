@@ -1,0 +1,149 @@
+# Knowledge check for section 030, module 20. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats147-030-02
+course_id: ATS147
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-030/module-20
+  title: Auto-Update Rollback And Health Actions
+placement:
+  position: after
+  reading: sections/section-030/module-20/course-100-summary.md
+questions:
+- id: ats147-030-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Restart an unhealthy Quadlet service through systemd.
+  source_readings:
+  - sections/section-030/module-20/course-010-health-actions-in-systemd.md
+  prompt: A Quadlet service has a health check. Which pair of settings makes Podman kill an unhealthy container and systemd start the service again?
+  options:
+  - id: a
+    text: HealthOnFailure=restart in [Container] and nothing in [Service]
+    explanation: Podman then restarts the container behind the back of systemd; the Podman documentation advises against restart inside a systemd unit.
+  - id: b
+    text: HealthOnFailure=kill in [Container] and Restart=on-failure in [Service]
+    explanation: Correct.
+  - id: c
+    text: HealthOnFailure=kill and Restart=on-failure, both in [Container]
+    explanation: Quadlet rejects Restart= in [Container] and writes no unit.
+  correct_option: b
+  explanation: Podman kills the container, conmon exits with status 137, and systemd restarts the unit because of Restart=on-failure.
+- id: ats147-030-02-q02
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Restart an unhealthy Quadlet service through systemd.
+  source_readings:
+  - sections/section-030/module-20/course-010-health-actions-in-systemd.md
+  prompt: Why is HealthOnFailure=kill with Restart=on-failure better inside a systemd unit than HealthOnFailure=restart?
+  options:
+  - id: a
+    text: systemd sees each failure, logs it and counts it in NRestarts.
+    explanation: Correct.
+  - id: b
+    text: kill restarts the container faster than restart.
+    explanation: Speed is not the reason; the reason is that systemd stays in charge of the service.
+  - id: c
+    text: restart does not work for rootless containers.
+    explanation: restart works for rootless containers; it just hides the restart from systemd.
+  correct_option: a
+  explanation: With kill, the main process of the unit exits, so systemd handles and records the restart.
+- id: ats147-030-02-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Make systemd wait for a healthy container.
+  source_readings:
+  - sections/section-030/module-20/course-010-health-actions-in-systemd.md
+  prompt: What does Notify=healthy change for a Quadlet service?
+  options:
+  - id: a
+    text: Podman sends a desktop notification when the container turns healthy.
+    explanation: It is the systemd ready message, not a desktop notification.
+  - id: b
+    text: systemd marks the start as done only after the container turns healthy.
+    explanation: Correct.
+  - id: c
+    text: The health check runs only once, at the start.
+    explanation: The health check keeps running at its interval.
+  correct_option: b
+  explanation: Notify=healthy becomes --sdnotify=healthy, so Podman sends the ready message after the first passing health check.
+- id: ats147-030-02-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Make systemd wait for a healthy container.
+  source_readings:
+  - sections/section-030/module-20/course-010-health-actions-in-systemd.md
+  prompt: A Quadlet file has Notify=healthy but no HealthCmd=. What happens when the service starts?
+  options:
+  - id: a
+    text: Podman refuses to create the container, because the healthy policy needs a health check.
+    explanation: Correct.
+  - id: b
+    text: The service starts and is marked as started at once.
+    explanation: Podman reports that the policy healthy requires a health check, so no container starts.
+  - id: c
+    text: The service waits forever.
+    explanation: It fails at once with an error instead of waiting.
+  correct_option: a
+  explanation: 'Podman prints: sdnotify policy "healthy" requires a healthcheck to be set.'
+- id: ats147-030-02-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Roll back a failed podman auto-update.
+  source_readings:
+  - sections/section-030/module-20/course-020-roll-back-a-failed-update.md
+  prompt: podman auto-update reports rolled back for a service. What did Podman do?
+  options:
+  - id: a
+    text: It pushed the previous image back to the registry.
+    explanation: A rollback never changes the registry.
+  - id: b
+    text: It tagged the previous image with the service's image name again and restarted the unit.
+    explanation: Correct.
+  - id: c
+    text: It deleted the new image and stopped the service.
+    explanation: The new image stays in the store without a name, and the service runs again.
+  correct_option: b
+  explanation: After the restart with the new image failed, Podman put the local tag back on the previous image and restarted the unit once more.
+- id: ats147-030-02-q06
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Roll back a failed podman auto-update.
+  source_readings:
+  - sections/section-030/module-20/course-020-roll-back-a-failed-update.md
+  prompt: A service has AutoUpdate=registry, a health check and HealthOnFailure=kill, but no Notify=healthy. A broken image that starts but never turns healthy is pushed. What does podman auto-update report?
+  options:
+  - id: a
+    text: rolled back
+    explanation: The restart succeeded when the container started, so there was nothing to roll back.
+  - id: b
+    text: failed
+    explanation: The restart itself did not fail.
+  - id: c
+    text: 'true'
+    explanation: Correct. The service then goes round in a restart loop on the broken image.
+  correct_option: c
+  explanation: Without Notify=healthy, Podman sends the ready message when the container starts, so a broken image that starts counts as a successful update.
+- id: ats147-030-02-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Roll back a failed podman auto-update.
+  source_readings:
+  - sections/section-030/module-20/course-020-roll-back-a-failed-update.md
+  prompt: After a rollback, podman auto-update --dry-run shows pending again. Why?
+  options:
+  - id: a
+    text: The registry still holds the broken image under the tag.
+    explanation: Correct.
+  - id: b
+    text: The rollback did not finish.
+    explanation: The rollback finished; the service runs the previous image.
+  - id: c
+    text: Dry runs always show pending.
+    explanation: A dry run shows false when the registry and the running image match.
+  correct_option: a
+  explanation: A rollback changes only the local tag. Push a working image to the tag to end the loop.

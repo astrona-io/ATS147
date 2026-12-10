@@ -3,42 +3,31 @@ title: Common mistakes
 order: 30
 summary: The mistakes the checks reject, with the symptom and the fix for each.
 ---
-# Run A Web Server As A User Service That Survives A Reboot — Common Mistakes
+# Add A Secret And Roll Out A ConfigMap Change With kube play — Common Mistakes
 
 These are the mistakes that make a check fail, with what you see and how to fix it.
 
-## No daemon-reload
+## Editing the file without playing it
 
-Symptom: `systemctl --user start beacon-147.service` prints `Unit beacon-147.service could not be found.`
+Symptom: `secret-env` fails with "The Podman secret bridge-147-secret does not exist", or `page-v2` fails with "Port 8147 still serves the old page".
 
-systemd has not run the generator since you saved the file. Run `systemctl --user daemon-reload`, then start the service again.
+The running pod keeps its old settings. Run `podman kube play --replace ~/kube-147/bridge-147.yaml` after every change.
 
-## Trying systemctl enable
+## Playing the file without --replace
 
-Symptom: `systemctl --user enable beacon-147.service` prints `Failed to enable unit: ... is transient or generated`.
+Symptom: `podman kube play` prints `Error: adding pod to state: name "bridge-147" is in use: pod already exists`, and `data-kept` fails with "bridge-147 is still the original pod".
 
-Quadlet units cannot be enabled. Put `[Install]` and `WantedBy=default.target` in the file and run `systemctl --user daemon-reload`.
+Add `--replace`, so Podman removes the old pod before it creates the new one.
 
-## No linger
+## A newline in the password
 
-Symptom: `starts-at-boot` fails with "Linger is not on for student".
+Symptom: `secret-env` fails with "bridge-147-web has no DB_PASSWORD=cargo-147-pass".
 
-Without linger, your user instance starts only when you log in. Run `sudo loginctl enable-linger student`.
+`echo 'cargo-147-pass' | base64` encodes a newline as well and gives `Y2FyZ28tMTQ3LXBhc3MK`. Use `printf 'cargo-147-pass' | base64`, which gives `Y2FyZ28tMTQ3LXBhc3M=`, and replace the pod.
 
-## Running the container by hand
+## Removing the data
 
-Symptom: `service-running` fails with "beacon-147 must be started by beacon-147.service".
+Symptom: `data-kept` fails with "The volume bridge-147-data no longer holds token.txt".
 
-A container from `podman run` is not a service. Remove it with `podman rm -f beacon-147`, then start `beacon-147.service`.
+`podman kube down --force` or `podman volume rm bridge-147-data` deleted the volume and its data. The token cannot come back; restart the lab and roll out the change with `podman kube play --replace`.
 
-## The file in the wrong folder
-
-Symptom: `unit-file` fails with "Missing file ~/.config/containers/systemd/beacon-147.container".
-
-User Quadlet files go in `~/.config/containers/systemd/`, and the extension must be `.container`.
-
-## Using sudo systemctl
-
-Symptom: `sudo systemctl start beacon-147.service` prints that the unit could not be found.
-
-Your Quadlet file belongs to your user instance. Use `systemctl --user` without `sudo`.

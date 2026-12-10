@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 240" width="860" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">HealthOnFailure=kill with Restart=on-failure</title>
+  <desc id="desc">The health check of beacon fails twice in a row. Podman marks the container unhealthy and kills it. conmon, the main process of beacon.service, exits with status 137. systemd sees a failed main process and, because of Restart=on-failure, starts beacon.service again with a new container.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ok, .blue, .drop { stroke-width: 1.5; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="drop" x="20" y="50" width="170" height="80" rx="8"/>
+  <text x="105" y="80" text-anchor="middle" class="strong">health check</text>
+  <text x="105" y="102" text-anchor="middle" class="small">fails 2 times in a row</text>
+  <rect class="blue" x="230" y="50" width="180" height="80" rx="8"/>
+  <text x="320" y="80" text-anchor="middle" class="strong">Podman</text>
+  <text x="320" y="102" text-anchor="middle" class="code small">unhealthy: kill</text>
+  <rect class="box" x="450" y="50" width="170" height="80" rx="8"/>
+  <text x="535" y="80" text-anchor="middle" class="strong">conmon exits</text>
+  <text x="535" y="102" text-anchor="middle" class="code small">status=137</text>
+  <rect class="blue" x="660" y="50" width="180" height="80" rx="8"/>
+  <text x="750" y="80" text-anchor="middle" class="strong">systemd</text>
+  <text x="750" y="102" text-anchor="middle" class="code small">Restart=on-failure</text>
+  <rect class="ok" x="450" y="170" width="390" height="50" rx="8"/>
+  <text x="645" y="200" text-anchor="middle" class="code">beacon.service started again, new container</text>
+  <path class="dashed" d="M190 90 H225" marker-end="url(#arrowbad)"/>
+  <path class="dashed" d="M410 90 H445" marker-end="url(#arrowbad)"/>
+  <path class="dashed" d="M620 90 H655" marker-end="url(#arrowbad)"/>
+  <path class="okline" d="M750 130 V165" marker-end="url(#arrowok)"/>
+</svg>
