@@ -31,7 +31,7 @@ if wants('unit-settings'):
     ports = [binding.get('HostPort') for binding in bindings.get('80/tcp') or []]
     assert '8147' in ports, 'beacon-147 must publish port 8147 to port 80'
     assert labels.get('io.containers.autoupdate') == 'registry', 'beacon-147 must use the auto-update policy registry'
-    assert config.get('SdNotifyMode') == 'healthy', 'systemd must wait until beacon-147 is healthy (Notify=healthy)'
+    assert (config.get('sdNotifyMode') or config.get('SdNotifyMode')) == 'healthy', 'systemd must wait until beacon-147 is healthy (Notify=healthy)'
 
 if wants('health-action'):
     config = beacon().get('Config', {})
