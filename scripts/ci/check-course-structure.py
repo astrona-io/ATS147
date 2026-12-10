@@ -25,11 +25,18 @@ SHARED_FILES = {
 # testing/wait-solved.sh inside its VM through the generated vm/ wrappers
 # (scripts/ci/vm-lab.py), so config.yaml names those.
 VM_LIFECYCLE = ['vm/verify-start.sh', 'vm/apply-solution.sh', 'vm/wait-solved.sh']
-# The Podman install lab and playground of ATS142 start without Podman, so
-# they run on the plain Fedora Cloud 45 image. Every other lab and playground
-# of the course runs on the course image, with Podman already installed.
+# The Podman install labs and playgrounds of ATS142 start without Podman, so
+# they run on a plain base image: the Fedora ones on Fedora Cloud 45, the
+# Ubuntu ones on Ubuntu 24.04. Each path maps to its image group. Every other
+# lab and playground of the course runs on the course image, with Podman
+# already installed.
 INSTALL_ENVIRONMENTS = {
-    '142': {'sections/section-010/module-20/labs/lab-01', 'sections/section-010/module-20/playground'},
+    '142': {
+        'sections/section-020/module-10/labs/lab-01': 'install-fedora',
+        'sections/section-020/module-10/playground': 'install-fedora',
+        'sections/section-020/module-20/labs/lab-01': 'install-ubuntu',
+        'sections/section-020/module-20/playground': 'install-ubuntu',
+    },
 }
 spec = importlib.util.spec_from_file_location('vm_lab', Path(__file__).with_name('vm-lab.py'))
 vm_lab = importlib.util.module_from_spec(spec)
@@ -160,7 +167,7 @@ def validate(root):
         raise ValueError(f'lab registration mismatch: {sorted(set(labs) ^ actual)}')
     number = course_number(root)
     names, images = set(), {}
-    install = INSTALL_ENVIRONMENTS.get(number, set())
+    install = INSTALL_ENVIRONMENTS.get(number, {})
     for config in sorted(root.glob('sections/**/config.yaml')):
         cfg = yaml.safe_load(config.read_text())
         name = cfg['metadata']['name']
@@ -170,15 +177,16 @@ def validate(root):
         if cfg['runtime']['type'] != 'qemu':
             raise ValueError(f'{config}: unsupported runtime')
         check_sources(config, cfg)
-        group = 'install' if config.parent.relative_to(root).as_posix() in install else 'course'
+        group = install.get(config.parent.relative_to(root).as_posix(), 'course')
         images.setdefault(group, set()).add(json.dumps([vm['image'] for vm in cfg['runtime']['qemu']], sort_keys=True))
-    # One base image for the whole course (and one for the Podman install
+    # One base image for the whole course (and one per group of Podman install
     # environments), so a switch changes every config.yaml.
     for group, found in images.items():
         if len(found) > 1:
             raise ValueError(f'every {group} lab and playground must use the same qemu image, found {len(found)}')
-    if len(images) == 2 and images['install'] == images['course']:
-        raise ValueError('the Podman install lab and playground must not use the course image, which has Podman installed')
+    for group, found in images.items():
+        if group != 'course' and found == images.get('course'):
+            raise ValueError(f'the {group} lab and playground must not use the course image, which has Podman installed')
     # Report every broken lab at once, not only the first.
     errors = []
     for lab, entry in labs.items():

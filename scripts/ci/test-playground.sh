@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts one playground and always destroys it.
 #
-#   scripts/ci/test-playground.sh sections/section-010/module-30/playground
+#   scripts/ci/test-playground.sh sections/section-030/module-10/playground
 #
 # `astrona run` must finish: the playground VM boots, and its bootstrap
 # (vm/install.sh, which runs bootstrap/setup.sh inside the VM) installs and

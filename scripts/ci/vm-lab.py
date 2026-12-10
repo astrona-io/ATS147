@@ -15,8 +15,8 @@ script generates its vm/ folder:
 
 A playground gets vm/install.sh only.
 
-    python3 scripts/ci/vm-lab.py sections/section-010/module-30/labs/lab-01
-    python3 scripts/ci/vm-lab.py sections/section-010/module-30/playground
+    python3 scripts/ci/vm-lab.py sections/section-030/module-10/labs/lab-01
+    python3 scripts/ci/vm-lab.py sections/section-030/module-10/playground
     python3 scripts/ci/vm-lab.py --check <directory>...
 
 --check writes nothing and fails when a vm/ file is missing or stale.
