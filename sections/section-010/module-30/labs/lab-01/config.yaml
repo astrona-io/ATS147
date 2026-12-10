@@ -16,7 +16,8 @@ runtime:
   qemu:
   - image:
       type: oci
-      source: ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261201-amd64
+      source: ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261209-amd64
+      checksum: "sha256:e464ba5374f305c3265c5925c3c2a75979b16eb0170a7504524faf3dbc193b00"
     arch: x86_64
     cpus: 2
     memoryMB: 4096

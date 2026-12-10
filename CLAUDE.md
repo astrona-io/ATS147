@@ -232,8 +232,11 @@ rules below.
 - **The lab runtime.** Every lab and playground runs in one QEMU virtual
   machine (`runtime.type: qemu`): Fedora 45 with SELinux enforcing. The
   image is the course image
-  `ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261201-amd64` (podman
-  layer of astrona-io/qcow2-base-image): the pinned Podman packages from the
+  `ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261209-amd64` (podman
+  layer of astrona-io/qcow2-base-image, pinned with `image.checksum`, the
+  sha256 of the pulled qcow2, which is the digest of the flattened
+  artifact's only layer: `oras manifest fetch <source> | jq -r
+  '.layers[0].digest'`): the pinned Podman packages from the
   frozen `fedora` repository, `student` with lingering enabled and every
   pinned image are already in place, so the bootstrap's install and preload
   steps find them there and download nothing. Only the Podman install lab
