@@ -283,7 +283,7 @@ modules:
   - type: lab
     title: Fix A Quadlet Web Server That Does Not Start
     path: sections/section-020/module-30/labs/lab-01
-    difficulty: beginner
+    difficulty: intermediate
     estimated_duration: 20m
     topic: podman-quadlet
     task_kind: troubleshooting
@@ -378,7 +378,7 @@ modules:
   - type: lab
     title: Roll Back A Broken Auto-Update Of A Quadlet Service
     path: sections/section-030/module-20/labs/lab-01
-    difficulty: beginner
+    difficulty: intermediate
     estimated_duration: 20m
     topic: podman-auto-update
     task_kind: build

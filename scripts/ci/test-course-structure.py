@@ -14,7 +14,7 @@ spec.loader.exec_module(module)
 COURSE = yaml.safe_load((ROOT / 'astrona.yaml').read_text())
 # The first lab and the first playground of the course stand in for all of
 # them (the lab on the course image, not a Podman install lab).
-INSTALL = module.INSTALL_ENVIRONMENTS.get(module.course_number(ROOT), set())
+INSTALL = module.INSTALL_ENVIRONMENTS.get(module.course_number(ROOT), {})
 LAB = next(e['path'] for m in COURSE['modules'] for e in m['content'] if e['type'] == 'lab' and e['path'] not in INSTALL)
 PLAYGROUND = str(sorted(ROOT.glob('sections/**/playground/config.yaml'))[0].parent.relative_to(ROOT))
 
